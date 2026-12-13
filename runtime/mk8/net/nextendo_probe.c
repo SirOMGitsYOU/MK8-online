@@ -21,7 +21,11 @@ static bool open_login(bool open_browser) {
         return false;
     }
     puts(url); fflush(stdout); // PKCE challenge only, never the verifier or callback code.
-    if (open_browser && !strncmp(url, "https://", 8))
+    // MK8_NEXTENDO_BROWSER=1: also open a local test server's http:// page (automated tests leave it unset).
+    const char *opt_in = getenv("MK8_NEXTENDO_BROWSER");
+    bool local = opt_in && !strcmp(opt_in, "1") &&
+                 (!strncmp(url, "http://localhost", 16) || !strncmp(url, "http://127.0.0.1", 16));
+    if ((open_browser && !strncmp(url, "https://", 8)) || local)
         SDL_OpenURL(url);  // (portable: Windows and Linux)
     return true;
 }
