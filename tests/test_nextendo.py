@@ -169,8 +169,8 @@ int main(int argc,char **argv) {
                     params = parse_qs(urlsplit(url).query)
                     self.assertEqual(urlsplit(url).path, '/api/oauth/authorize')
                     self.assertTrue(url, 'Native probe ended before producing an authorization URL')
-                    self.assertEqual(params['client_id'], ['nxc_5QmpWFAhTHSd'])
-                    self.assertEqual(params['scope'], ['identity game.matchmaking friends'])
+                    self.assertEqual(params['client_id'], ['mk8-online'])
+                    self.assertEqual(params['scope'], ['identity game friends'])
                     self.assertEqual(params['code_challenge_method'], ['S256'])
                     redirect = params['redirect_uri'][0]
                     self.assertEqual(urlsplit(redirect).hostname, '127.0.0.1')
@@ -232,7 +232,7 @@ int main(int argc,char **argv) {
                         self.assertFalse(calls)
                     else:
                         self.assertEqual(calls[0][0], '/api/oauth/token')
-                        self.assertTrue(all(value == 'nxc_5QmpWFAhTHSd' for value in client_ids))
+                        self.assertTrue(all(value == 'mk8-online' for value in client_ids))
                         form = calls[0][1]
                         verifier = form['code_verifier'][0]
                         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()

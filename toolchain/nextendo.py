@@ -46,8 +46,11 @@ def prepare(runtime):
     shutil.copyfile(source / 'nextendo_ca.h', runtime / 'net/nextendo_ca.h')
     # Prepared headers participate in the host cache key, unlike .inc files.
     shutil.copyfile(source / 'social.inc', runtime / 'net/mk8_social_impl.h')
+    # Rustendo's scopes: `game` gives the NEX token, `friends` the friend list.
     edit('net/nextendo.c', '#define SCOPE "identity%20game.matchmaking"',
-         '#define SCOPE "identity%20game.matchmaking%20friends"')
+         '#define SCOPE "identity%20game%20friends"')
+    edit('net/nextendo.c', '#define DEFAULT_BASE "https://nextendo.network"',
+         '#define DEFAULT_BASE "https://rustendo.network"')
     edit('net/nextendo.c', 'void nx_test_reset(void) {',
          '#include "mk8_social_impl.h"\n\nvoid nx_test_reset(void) {')
     edit('net/nextendo.c', 'static const char *api_base(void) {',
@@ -57,7 +60,7 @@ def prepare(runtime):
     edit('net/nextendo.c', '        nextendo_prepare_game_login(5000);  // (learns the user name)',
          '        if (!mk8_launcher_account_only) nextendo_prepare_game_login(5000);  // (learns the user name)')
     edit('net/nextendo.c', '#define CLIENT_ID "nxc_R-JWtJ6JrrgY"',
-         '#define CLIENT_ID "nxc_5QmpWFAhTHSd"\nextern bool mk8_nextendo_enabled(void);')
+         '#define CLIENT_ID "mk8-online"\nextern bool mk8_nextendo_enabled(void);')  # Rustendo's built-in app
     # Third-party integration contract: identify our registered public client on API requests.
     edit('net/nextendo.c', '{"/oauth/token", "/api/oauth/token"}',
          '{"/api/oauth/token", "/oauth/token"}')
