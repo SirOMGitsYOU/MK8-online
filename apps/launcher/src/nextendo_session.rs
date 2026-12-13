@@ -248,7 +248,6 @@ impl Session {
             .env("MK8_NEXTENDO_SESSION", name)
             .env_remove("MK8_NEXTENDO_CREDENTIAL")
             .env_remove("MK8_NEXTENDO_FORGET_SAVED")
-            .env_remove("RECOMP_NEXTENDO_API")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
@@ -257,8 +256,11 @@ impl Session {
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x08000000);
         }
+        // A test setup (MK8_NEXTENDO_TEST with both pins) may point the account at a local server, as the game does.
         if !mk8_installer::nextendo_test_configured() {
-            command.env("MK8_NEXTENDO_CREDENTIAL", credential_target(local));
+            command
+                .env("MK8_NEXTENDO_CREDENTIAL", credential_target(local))
+                .env_remove("RECOMP_NEXTENDO_API");
         }
         let mut child = command.spawn().map_err(|e| e.to_string())?;
         let pipe = child.stdout.take().expect("configured child pipe");
