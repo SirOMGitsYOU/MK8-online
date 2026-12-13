@@ -108,6 +108,20 @@ def prepare(runtime):
     edit('net/token.c', '    random_bytes(b, sizeof b);', '    if (!random_bytes(b, sizeof b)) return false;')
     edit('net/token.c', 'b[12], b[13], b[14], b[15]);\n}', 'b[12], b[13], b[14], b[15]);\n    return true;\n}')
     edit('net/token.c', '    uuid4(jti);', '    if (!uuid4(jti)) return 0;')
+    # Rustendo's game token already is the account service's signed ID token, which its NEX server checks as it
+    # does a console's: hand it to the game unchanged instead of wrapping it in a locally signed one.
+    edit('net/token.c', '    pthread_once(&jwt_once, jwt_load);\n    if (!jwt_ok) return 0;',
+         '    if (tn >= cap) {\n'
+         '        LOG("[token] Nextendo ID token: too long for the game\'s buffer\\n");\n'
+         '        mbedtls_platform_zeroize(nex, sizeof nex);\n'
+         '        return 0;\n'
+         '    }\n'
+         '    memcpy(out, nex, tn);\n'
+         '    out[tn] = 0;\n'
+         '    mbedtls_platform_zeroize(nex, sizeof nex);\n'
+         '    NLOG("[token] Nextendo ID token: the game token (%zu chars)\\n", tn);\n'
+         '    return tn;\n'
+         '    pthread_once(&jwt_once, jwt_load);\n    if (!jwt_ok) return 0;')
     edit('net/token.c', '    random_bytes(jti, sizeof jti);', '    if (!have_key || !random_bytes(jti, sizeof jti)) return 0;')
     edit('main.c', '    plat_init();', '''    if (argc == 2 && !strcmp(argv[1], "--nextendo-auth-test")) {
         extern int mk8_nextendo_probe(bool);
