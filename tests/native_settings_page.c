@@ -110,7 +110,7 @@ static int mii_requests, rooms_requests;
 static Mk8PlaySession test_session;
 static Mk8Social test_rooms;
 static bool rooms_connected, room_account_available;
-void mk8_menu_nextendo_snapshot(Mk8Social *out,bool *connected,bool *account_available) {
+void mk8_menu_rustendo_snapshot(Mk8Social *out,bool *connected,bool *account_available) {
     *out=test_rooms; *connected=rooms_connected; *account_available=room_account_available;
 }
 void mk8_menu_play_session(Mk8PlaySession *out) { *out=test_session; }
@@ -498,9 +498,9 @@ static void check_native_rooms(void) {
     press(2); assert(menu_level==MENU_ROOMS && focus==0 && !strcmp(rendered_labels[1],"Public battle"));
     press(1); assert(menu_level==MENU_ROOM_DETAILS);
     rooms_connected=false; refresh_room_frame();
-    assert(menu_level==MENU_ROOMS && !strcmp(rendered_labels[1],"Nextendo Account"));
+    assert(menu_level==MENU_ROOMS && !strcmp(rendered_labels[1],"Rustendo Account"));
     press(1); assert(menu_level==MENU_OPTIONS && category==MENU_ACCOUNT);
-    press(2); assert(menu_level==MENU_ROOMS && !strcmp(rendered_labels[focus-offset+1],"Nextendo Account"));
+    press(2); assert(menu_level==MENU_ROOMS && !strcmp(rendered_labels[focus-offset+1],"Rustendo Account"));
     rooms_connected=true; test_rooms.in_lobby=false; refresh_room_frame();
     finger=true; tx=620; ty=260; sample(0); finger=false; sample(0); settle_slide();
     assert(menu_level==MENU_ROOM_DETAILS);
@@ -552,7 +552,7 @@ static void check_native_rooms(void) {
     sample(0); assert(service_header && !offset && !strcmp(rendered_labels[1],test_rooms.lobbies[0].mode));
     press(1ull<<15); assert(!service_header && !focus && !offset);
     press(2); finish_play_pulse();
-    assert(menu_level==MENU_HOME && focus==MENU_NEXTENDO);
+    assert(menu_level==MENU_HOME && focus==MENU_RUSTENDO);
     rooms_connected=room_account_available=false;
     memset(&test_rooms,0,sizeof test_rooms);
 }
@@ -593,13 +593,13 @@ static void check_native_friends(void) {
     mk8_settings_page_wheel(-6); sample(0); assert(focus==2);
     test_rooms.friends[1].pid=42;
     refresh_room_frame(); assert(focus==8); // Previously ambiguous PID cannot identify the survivor.
-    test_rooms.busy=true; refresh_room_frame(); assert(strstr(nextendo_tip(MK8_MENU_EN),"Updating"));
+    test_rooms.busy=true; refresh_room_frame(); assert(strstr(rustendo_tip(MK8_MENU_EN),"Updating"));
     test_rooms.count=0; test_rooms.busy=false; refresh_room_frame();
-    assert(strstr(rendered[0],"Friends: 0") && strstr(rendered[0],"2 in / 3 sent") && strstr(nextendo_tip(MK8_MENU_EN),"empty"));
+    assert(strstr(rendered[0],"Friends: 0") && strstr(rendered[0],"2 in / 3 sent") && strstr(rustendo_tip(MK8_MENU_EN),"empty"));
     test_rooms.friends_ok=false; strcpy(test_rooms.friends_error,"Session expired. Sign in again."); refresh_room_frame();
-    assert(strstr(rendered[0],"unavailable") && !strcmp(nextendo_tip(MK8_MENU_EN),test_rooms.friends_error));
+    assert(strstr(rendered[0],"unavailable") && !strcmp(rustendo_tip(MK8_MENU_EN),test_rooms.friends_error));
     rooms_connected=false; now+=1000000000; sample(1); sample(0);
-    assert(!exiting && strstr(rendered[0],"Local session") && !strstr(nextendo_tip(MK8_MENU_EN),"expired"));
+    assert(!exiting && strstr(rendered[0],"Local session") && !strstr(rustendo_tip(MK8_MENU_EN),"expired"));
     finger=true; tx=620; ty=260; sample(0); finger=false; sample(0); settle_slide();
     assert(menu_level==MENU_OPTIONS && category==MENU_ACCOUNT);
     int before=back_pulses; press(2);
@@ -607,10 +607,10 @@ static void check_native_friends(void) {
     rooms_connected=true; test_rooms=(Mk8Social){.friends_ok=true,.count=300,.sent=2147483647,.requests=2147483647};
     for(int i=0;i<300;i++) { test_rooms.friends[i].pid=1000+i; snprintf(test_rooms.friends[i].name,128,"Friend %d",i); }
     refresh_room_frame();
-    assert(strstr(rendered[0],"Friends: 300") && strstr(nextendo_tip(MK8_MENU_EN),"2147483647"));
+    assert(strstr(rendered[0],"Friends: 300") && strstr(rustendo_tip(MK8_MENU_EN),"2147483647"));
     mk8_settings_page_wheel(-1); sample(0); // Account â†’ Refresh â†’ last friend.
     press(1ull<<13); assert(focus==299 && !strcmp(rendered_labels[focus-offset+1],"Friend 299"));
-    press(2); assert(menu_level==MENU_HOME && focus==HOME_NEXTENDO && cursor_y==145-HOME_NEXTENDO*70);
+    press(2); assert(menu_level==MENU_HOME && focus==HOME_RUSTENDO && cursor_y==145-HOME_RUSTENDO*70);
     rooms_connected=room_account_available=false; memset(&test_rooms,0,sizeof test_rooms);
 }
 static void check_play_routes(void) {
@@ -620,14 +620,14 @@ static void check_play_routes(void) {
     finish_play_pulse();
     assert(menu_level==MENU_PLAY_ACTIONS && focus==0);
     assert(open_sounds==opens && decide_sounds==confirms+1);
-    assert(!strcmp(rendered_labels[1],"Back to game") && !strcmp(rendered_labels[2],"Open Nextendo"));
+    assert(!strcmp(rendered_labels[1],"Back to game") && !strcmp(rendered_labels[2],"Open Rustendo"));
     assert(strstr(rendered[0],"Local session") && strstr(rendered[0],"4.0.1"));
-    assert(!strcmp(rendered[5],"Account: signed out of Nextendo") && strstr(rendered_labels[5],"base game"));
+    assert(!strcmp(rendered[5],"Account: signed out of Rustendo") && strstr(rendered_labels[5],"base game"));
     finger=true; tx=640; ty=526; sample(0); finger=false; sample(0);
     assert(focus==0 && decide_sounds==confirms+1);
     test_session=(Mk8PlaySession){.connected=true,.signed_in=true,.modded=true,.username="Player"};
     now+=1000000000; sample(0);
-    assert(strstr(rendered[0],"Nextendo active") && !strcmp(rendered[5],"Account: Player") && strstr(rendered_labels[5],"CTGP"));
+    assert(strstr(rendered[0],"Rustendo active") && !strcmp(rendered[5],"Account: Player") && strstr(rendered_labels[5],"CTGP"));
     strcpy(test_session.username,"1234567890123456789\xf0\x9f\x8f\x81" "racer");
     now+=1000000000; sample(0);
     assert(last_footer_unit[27]=='9' && last_footer_unit[28]==0x2026 && !last_footer_unit[29]);
@@ -645,7 +645,7 @@ static void check_play_routes(void) {
     now+=36000000; sample(0);
     float x=pane_float(HEAP_BASE+12200,0x30);
     assert(x<0 && x+pane_float(HEAP_BASE+11700,0x30)==0 && x+pane_float(HEAP_BASE+12064,0x30)==-460);
-    assert(!strcmp(rendered_labels[2],"Open Nextendo"));
+    assert(!strcmp(rendered_labels[2],"Open Rustendo"));
     now+=50000000; sample(0);
     assert(pane_float(HEAP_BASE+12200,0x30)>0 && LD8(HEAP_BASE+12200+0x59)==255);
     cursor_done=true; finish_play_pulse();
@@ -1397,7 +1397,7 @@ int main(void) {
     press(2); save_state=2; now+=160000000; sample(0); assert(!active && returns==2);
     decided=false; mk8_settings_page_tick(HEAP_BASE,true); press(2); assert(exiting && exit_from==0);
     save_state=2; sample(0); assert(!active && cursor_shown && returns==3);
-    open_page(); mk8_settings_page_fixed(1ull<<15); sample(0); assert(focus==MENU_NEXTENDO); // Each opening starts at Play.
+    open_page(); mk8_settings_page_fixed(1ull<<15); sample(0); assert(focus==MENU_RUSTENDO); // Each opening starts at Play.
     mk8_settings_page_fixed(0); sample(0); finger=true; tx=300; ty=640; sample(0); finger=false; sample(0);
     assert(exiting); save_state=2; now+=160000000; sample(0);
     assert(!active && cursor_shown && returns==4 && text_calls>0);

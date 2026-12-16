@@ -33,7 +33,7 @@ pub struct Request {
     pub install: Installation,
     pub candidate: bool,
     pub username: String,
-    pub nextendo: bool,
+    pub rustendo: bool,
     pub mods: Vec<String>,
 }
 
@@ -220,7 +220,7 @@ fn probe(
         &request.local,
         scratch,
         &request.username,
-        request.nextendo,
+        request.rustendo,
     )?;
     let deadline = deadline.min(Instant::now() + Duration::from_secs(30));
     let exit = loop {

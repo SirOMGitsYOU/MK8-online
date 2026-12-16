@@ -80,13 +80,13 @@ bool usermods_remove(int i) {entries.erase(entries.begin()+i);++removals;return 
 
 static NxStatus account;
 static NetBackend backend=NET_BACKEND_OURS;
-static bool mk8_nextendo_enabled() {return connection;}
+static bool mk8_rustendo_enabled() {return connection;}
 NetBackend net_backend_setting() {return backend;}
 bool net_backend_restart_needed() {return backend!=NET_BACKEND_OURS;}
 bool net_backend_select(NetBackend n) {backend=n; return true;}
 int net_backend_options(const NetBackendOption **out) {
     static const NetBackendOption choices[]={{NET_BACKEND_OURS,"off","Offline","Local play",true},
-                                     {NET_BACKEND_NEXTENDO,"nx","Nextendo","Online play",true}};
+                                     {NET_BACKEND_NEXTENDO,"nx","Rustendo","Online play",true}};
     *out=choices; return 2;
 }
 void nextendo_status(NxStatus *out) { *out=account; }
@@ -158,25 +158,25 @@ static void stock_rows() {
     assert(!native_exits && find_row("Save failed",rev,depth)>=0);
     saved=true; select_row("Yes, quit to Desktop"); assert(native_exits==1);
     mk8_native_rows_open(MENU_ACCOUNT); connection=false; mk8_native_rows_pump(1);
-    i=find_row("Nextendo",rev,depth); assert(i>=0 && !mk8_native_rows_activate(i,rev,0));
+    i=find_row("Rustendo",rev,depth); assert(i>=0 && !mk8_native_rows_activate(i,rev,0));
     connection=true; mk8_native_rows_pump(1);
-    read_only("Nextendo");
-    assert(!strcmp(stock_row("Nextendo account").help,"Sign in through your browser"));
-    select_row("Nextendo account");
-    assert(!strcmp(stock_row("Nextendo account").help,"Finish signing in through your browser"));
+    read_only("Rustendo");
+    assert(!strcmp(stock_row("Rustendo account").help,"Sign in through your browser"));
+    select_row("Rustendo account");
+    assert(!strcmp(stock_row("Rustendo account").help,"Finish signing in through your browser"));
 #ifdef NX_SHEET
-    read_only("Nextendo account");
+    read_only("Rustendo account");
 #else
     int first_attempt=signins;
-    select_row("Nextendo account"); assert(signins==first_attempt+1);
+    select_row("Rustendo account"); assert(signins==first_attempt+1);
 #endif
     select_row("Cancel sign-in");
     account.state=NX_SIGNED_IN; strcpy(account.username,"Local racer"); mk8_native_rows_pump(1);
-    auto signed_in=stock_row("Nextendo account");
-    assert(!strcmp(signed_in.value,account.username) && !strcmp(signed_in.help,"Your Nextendo username"));
-    read_only("Nextendo account"); assert(stock_row("Sign out").enabled);
+    auto signed_in=stock_row("Rustendo account");
+    assert(!strcmp(signed_in.value,account.username) && !strcmp(signed_in.help,"Your Rustendo username"));
+    read_only("Rustendo account"); assert(stock_row("Sign out").enabled);
     account.state=NX_ERROR; strcpy(account.message,"Fixture error"); mk8_native_rows_pump(1);
-    assert(!strcmp(stock_row("Nextendo account").help,account.message));
+    assert(!strcmp(stock_row("Rustendo account").help,account.message));
     mk8_native_rows_open(MENU_MODS); g_page=1; mk8_native_rows_pump(1);
     select_row("A mod");
     for (auto row : {"Mod","By","Category","Licence","Game files","Code patches"}) read_only(row);
@@ -230,8 +230,8 @@ int main() {
     mods("< Back to installed mods"); assert(mods_page_used_back() && g_mod==-1 && entries.size()==2);
     changed=true; saved=false; reboots=0; mods("Restart the game to apply"); assert(!reboots);
     saved=true; mods("Restart the game to apply"); assert(reboots==2);
-    connection=false; online("Nextendo account"); assert(!signins);
-    connection=true; online("Nextendo account"); assert(signins==1 && account.state==NX_WAITING_BROWSER);
+    connection=false; online("Rustendo account"); assert(!signins);
+    connection=true; online("Rustendo account"); assert(signins==1 && account.state==NX_WAITING_BROWSER);
     online("Cancel sign-in"); assert(signouts==1);
     account.state=NX_SIGNED_IN; online("Sign out"); assert(signouts==2);
     online("Online backend"); assert(backend==NET_BACKEND_NEXTENDO);

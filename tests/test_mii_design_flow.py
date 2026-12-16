@@ -56,14 +56,14 @@ class MiiDesignFlowTests(unittest.TestCase):
 
     def test_play_modes_wait_for_customization_and_resume_default_start(self):
         page = self.page
-        for route, body in [('play', {}), ('play', {'online':True}), ('play', {'nextendo':True}),
+        for route, body in [('play', {}), ('play', {'online':True}), ('play', {'rustendo':True}),
                             ('steam/host', {}), ('steam/join', {'lobby':'123'})]:
             response = page.request.post(self.url+'/api/'+route, headers={'X-MK8-Token':self.token},
                                          data=json.dumps(body)).json()
             self.assertFalse(response['ok'])
             self.assertIn('Mii', response['error'])
         status = page.evaluate("api('status')")
-        status.update(candidate=True, nextendo_supported=True, nextendo_trusted=False)
+        status.update(candidate=True, rustendo_supported=True, rustendo_trusted=False)
         page.route('**/api/status', lambda route: route.fulfill(json={'ok':True, 'data':status}))
         calls = []
         def play(route):
@@ -83,15 +83,15 @@ class MiiDesignFlowTests(unittest.TestCase):
         expect(page.locator('#session')).to_be_visible()
         page.locator('[data-tab="play"]').click()
         page.locator('#play-main').click()
-        expect(page.locator('#nextendo-consent')).to_be_hidden()
+        expect(page.locator('#rustendo-consent')).to_be_hidden()
         page.locator('#mii-name').fill('Piloto')
         page.locator('#mii-continue').click()
         expect(page.locator('#mii-workshop')).to_be_visible()
         expect(page.locator('#mii-save')).to_have_text('Salvar e continuar')
         self.assertFalse(calls)
         page.locator('#mii-save').click()
-        expect(page.locator('#nextendo-consent')).to_be_visible()
-        page.locator('#nextendo-accept').click()
+        expect(page.locator('#rustendo-consent')).to_be_visible()
+        page.locator('#rustendo-accept').click()
         page.wait_for_function('() => !busy')
         self.assertEqual(calls, [{'startup':'auto'}])
         page.locator('[data-tab="play"]').click()

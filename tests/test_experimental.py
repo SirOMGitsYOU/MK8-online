@@ -12,7 +12,7 @@ import experimental
 from native import DEFAULT_COMPILER
 
 
-# The paired Nextendo friend card transition callbacks, as generated (guarded since e9b4885).
+# The paired Rustendo friend card transition callbacks, as generated (guarded since e9b4885).
 FRIEND_CARD_CALLBACKS = b"""void f_7000429160(Cpu *c) {
 L_7000429164:;
     { uint64_t ea = c->x[0] + 0x30ull; uint64_t v = LD64(ea); c->x[0] = (uint64_t)(v); }
@@ -282,7 +282,7 @@ void f_7000428d94(Cpu *c) { c->x[1]++; }
 void f_7000428f80(Cpu *c) { c->x[1]++; }
 void f_7000428fb0(Cpu *c) { c->x[1]++; }
 void f_70004288bc(Cpu *c) { c->x[0] = 1; }
-// Nextendo friend card transitions (experimental.guard_mii_transition_callbacks, e9b4885)
+// Rustendo friend card transitions (experimental.guard_mii_transition_callbacks, e9b4885)
 void f_70003f5f08(Cpu *c) { (void)c; }
 void f_70003f5f1c(Cpu *c) { (void)c; }
 void f_7000429160(Cpu *c) {

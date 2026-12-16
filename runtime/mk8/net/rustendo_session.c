@@ -18,8 +18,8 @@ static char refresh[600], username[64], backend[16] = "ours";
 
 #if defined(_WIN32) || defined(__linux__)
 static const char *credential_target(void) {
-    static const char prefix[]="MK8-online/Nextendo/v1/";
-    const char *target=getenv("MK8_NEXTENDO_CREDENTIAL");
+    static const char prefix[]="MK8-online/Rustendo/v1/";
+    const char *target=getenv("MK8_RUSTENDO_CREDENTIAL");
     if (!target || strncmp(target,prefix,sizeof prefix-1) || getenv("RECOMP_NEXTENDO_API")) return NULL;
     const char *hash=target+sizeof prefix-1;
     return strlen(hash)==64 && strspn(hash,"0123456789abcdef")==64 ? target : NULL;
@@ -57,7 +57,7 @@ static bool save_refresh(const char *target) {
 bool mk8_keyring_restore(const char *profile,char *out,size_t cap);
 bool mk8_keyring_save(const char *profile,const char *token);
 
-bool mk8_nextendo_forget_saved(void) {
+bool mk8_rustendo_forget_saved(void) {
     return mk8_keyring_save(credential_target(),"");
 }
 #endif
@@ -65,8 +65,8 @@ bool mk8_nextendo_forget_saved(void) {
 // Share the current grant with the launcher and keep rotations in the user's vault.
 static bool launcher_refresh(bool write_value) {
 #ifdef _WIN32
-    const char *name = getenv("MK8_NEXTENDO_SESSION");
-    if (!name || strncmp(name, "Local\\MK8-Nextendo-", sizeof("Local\\MK8-Nextendo-")-1)) return true;
+    const char *name = getenv("MK8_RUSTENDO_SESSION");
+    if (!name || strncmp(name, "Local\\MK8-Rustendo-", sizeof("Local\\MK8-Rustendo-")-1)) return true;
     HANDLE handle = OpenFileMappingA(FILE_MAP_WRITE, FALSE, name);
     char *shared = handle ? MapViewOfFile(handle, FILE_MAP_WRITE, 0, 0, sizeof refresh) : NULL;
     // A detached game still owns the data lock. A launcher-only helper whose launcher exited does not.
@@ -82,7 +82,7 @@ static bool launcher_refresh(bool write_value) {
     if (handle) CloseHandle(handle);
     return saved;
 #elif defined(__linux__)
-    const char *path = getenv("MK8_NEXTENDO_SESSION");
+    const char *path = getenv("MK8_RUSTENDO_SESSION");
     if (!path || strncmp(path, "/proc/", 6)) return true;
     int fd = open(path, O_RDWR | O_CLOEXEC);
     const char *target = fd >= 0 || getenv("LARECOMP_GAME_LIB") ? credential_target() : NULL;
@@ -109,8 +109,8 @@ static bool launcher_refresh(bool write_value) {
 #endif
 }
 
-bool mk8_nextendo_enabled(void) {
-    const char *value = getenv("MK8_NEXTENDO_TEST");
+bool mk8_rustendo_enabled(void) {
+    const char *value = getenv("MK8_RUSTENDO_TEST");
     return value && !strcmp(value, "1");
 }
 
@@ -162,7 +162,7 @@ bool game_net_config(const char *key, char *out, size_t cap) {
 
 void game_net_config_set(const char *key, const char *value) {
     if (strcmp(key, "backend") || (strcmp(value, "ours") && strcmp(value, "nextendo"))) return;
-    if (!strcmp(value, "nextendo") && !mk8_nextendo_enabled()) return;
+    if (!strcmp(value, "nextendo") && !mk8_rustendo_enabled()) return;
     pthread_mutex_lock(&session_lock);
     strcpy(backend, value);
     pthread_mutex_unlock(&session_lock);

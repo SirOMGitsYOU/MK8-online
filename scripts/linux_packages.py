@@ -20,7 +20,7 @@ UBUNTU = (
     "libxtst-dev", "libwayland-dev", "libxkbcommon-dev", "libasound2-dev", "libpulse-dev", "libpipewire-0.3-dev",
     "libdecor-0-dev", "libudev-dev", "fonts-dejavu-core",
 )
-# Only inside a box: the GPU's Vulkan driver (a host system has its own) and the Nextendo keyring client.
+# Only inside a box: the GPU's Vulkan driver (a host system has its own) and the Rustendo keyring client.
 BOX_EXTRA = ("mesa-vulkan-drivers", "libsecret-1-0")
 
 

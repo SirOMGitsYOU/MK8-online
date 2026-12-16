@@ -8,7 +8,7 @@ Os ícones do GitHub e do Discord na barra lateral do launcher vêm do Bootstrap
 
 ## Ícones dos serviços online
 
-O launcher usa as marcas fornecidas da Steam e do Nextendo para identificar os dois seletores da página Online.
+O launcher usa a marca fornecida da Steam e o ícone do app Rustendo (do site do Rustendo, `public/web-app-manifest-512x512.png`) para identificar os dois seletores da página Online. O jogo online passou do Nextendo para o Rustendo em 13/12/2026; as seções sobre o Nextendo abaixo ficam como registro do que foi consultado na época.
 
 ## Criador de Miis
 

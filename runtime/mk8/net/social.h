@@ -52,4 +52,4 @@ static inline int mk8_lobby_index(const Mk8Social *state,const char *id) {
     return found;
 }
 
-void mk8_menu_nextendo_snapshot(Mk8Social *out,bool *connected,bool *account_available);
+void mk8_menu_rustendo_snapshot(Mk8Social *out,bool *connected,bool *account_available);

@@ -3,7 +3,7 @@
 The renderer reads its options with getenv at the point of use, and several of those points run per draw or per pass:
 the FSR/DLSS/frame-generation checks (toolchain/fsr.py, fsr_fg.py, dlss_fg.py) alone made four to five calls in every
 draw and four more at every pass end, whether or not an upscaler was on. On Windows getenv walks the whole environment
-block under a lock, and a game started by the launcher, Steam or Nextendo carries a large one. A 12-racer Grand Prix on
+block under a lock, and a game started by the launcher, Steam or Rustendo carries a large one. A 12-racer Grand Prix on
 an RX 580 + Xeon E5-2666 v3 spent 36% of the render thread inside getenv and ran at 27-45 FPS (23/11/2026); players
 reported 24-30 FPS in races since 0.6.0 while menus stayed at 60.
 

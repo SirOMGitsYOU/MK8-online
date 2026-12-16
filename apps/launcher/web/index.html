@@ -23,22 +23,22 @@
       <div id="notice" role="status" aria-live="polite" aria-atomic="true"></div>
       <button id="notice-close" type="button" class="ghost" aria-label="Fechar aviso"><span aria-hidden="true">×</span></button>
     </div>
-    <dialog id="nextendo-consent" aria-labelledby="nextendo-heading">
-      <h2 id="nextendo-heading">Conectar ao Nextendo</h2>
-      <p>O servidor de corrida usa um certificado próprio. Esta é a chave observada nos testes do projeto. A confirmação pelo Nextendo está pendente.</p>
-      <code id="nextendo-key" dir="ltr"></code>
+    <dialog id="rustendo-consent" aria-labelledby="rustendo-heading">
+      <h2 id="rustendo-heading">Conectar ao Rustendo</h2>
+      <p>O servidor de corrida usa um certificado próprio. Esta é a chave observada nos testes do projeto. A confirmação pelo Rustendo está pendente.</p>
+      <code id="rustendo-key" dir="ltr"></code>
       <p>Autorize o acesso no navegador. Enquanto o launcher estiver aberto, você poderá reabrir o jogo com a mesma conta. No jogo, selecione Online Play.</p>
-      <div class="cta"><button class="ghost" id="nextendo-cancel" autofocus>Cancelar</button><button class="primary" id="nextendo-accept">Confiar e entrar</button></div>
+      <div class="cta"><button class="ghost" id="rustendo-cancel" autofocus>Cancelar</button><button class="primary" id="rustendo-accept">Confiar e entrar</button></div>
     </dialog>
-    <dialog id="nextendo-mods-dialog" class="confirmation-dialog" aria-labelledby="nextendo-mods-heading" aria-describedby="nextendo-mods-warning">
-      <h2 id="nextendo-mods-heading">Carregar mods com o Nextendo?</h2>
-      <p id="nextendo-mods-warning">Há mods RomFS ativados. Use apenas mods cosméticos no Nextendo.</p>
-      <p id="nextendo-mods-update" hidden>Atualize a build do jogo para usar mods no Nextendo.</p>
-      <label><input id="nextendo-mods-remember" type="checkbox"><span>Não mostrar novamente</span></label>
+    <dialog id="rustendo-mods-dialog" class="confirmation-dialog" aria-labelledby="rustendo-mods-heading" aria-describedby="rustendo-mods-warning">
+      <h2 id="rustendo-mods-heading">Carregar mods com o Rustendo?</h2>
+      <p id="rustendo-mods-warning">Há mods RomFS ativados. Use apenas mods cosméticos no Rustendo.</p>
+      <p id="rustendo-mods-update" hidden>Atualize a build do jogo para usar mods no Rustendo.</p>
+      <label><input id="rustendo-mods-remember" type="checkbox"><span>Não mostrar novamente</span></label>
       <div class="row">
-        <button type="button" class="ghost" id="nextendo-mods-cancel">Cancelar</button>
-        <button type="button" class="ghost" id="nextendo-mods-skip" autofocus>Iniciar sem mods</button>
-        <button type="button" class="primary" id="nextendo-mods-load">Carregar mods</button>
+        <button type="button" class="ghost" id="rustendo-mods-cancel">Cancelar</button>
+        <button type="button" class="ghost" id="rustendo-mods-skip" autofocus>Iniciar sem mods</button>
+        <button type="button" class="primary" id="rustendo-mods-load">Carregar mods</button>
       </div>
     </dialog>
     <dialog id="mod-crash-dialog" class="confirmation-dialog" aria-labelledby="mod-crash-title" aria-describedby="mod-crash-detail">
@@ -606,26 +606,26 @@
         <section id="session" class="panel" hidden>
           <h1>Online</h1>
           <div class="play-shortcuts online-services" role="group" aria-label="Serviços online">
-            <button id="online-nextendo" type="button" aria-pressed="true" aria-controls="online-nextendo-panel"><img src="/service-icons/nextendo.png" alt="" width="24" height="24"><span>Nextendo</span></button>
+            <button id="online-rustendo" type="button" aria-pressed="true" aria-controls="online-rustendo-panel"><img src="/service-icons/rustendo.png" alt="" width="24" height="24"><span>Rustendo</span></button>
             <button id="online-steam" type="button" aria-pressed="false" aria-controls="online-steam-panel"><img src="/service-icons/steam.svg" alt="" width="24" height="24"><span>Steam</span></button>
           </div>
-          <section id="online-nextendo-panel" class="online-panel" aria-labelledby="online-nextendo">
+          <section id="online-rustendo-panel" class="online-panel" aria-labelledby="online-rustendo">
             <div class="online-block">
-              <h2>Conta Nextendo</h2>
-              <p id="nextendo-profile" role="status"></p>
-              <p id="nextendo-ping" class="nextendo-ping hint" aria-live="polite"></p>
-              <div class="row online-account-links" id="nextendo-account-links">
-                <button id="nextendo-login" type="button" disabled>Entrar no Nextendo</button>
-                <button id="nextendo-logout" type="button" hidden>Sair do Nextendo</button>
-                <a id="nextendo-manage" href="https://nextendo.network/account" target="_blank" rel="noopener noreferrer">Gerenciar conta</a>
-                <a id="nextendo-register" href="https://nextendo.network/register" target="_blank" rel="noopener noreferrer">Criar conta Nextendo</a>
+              <h2>Conta Rustendo</h2>
+              <p id="rustendo-profile" role="status"></p>
+              <p id="rustendo-ping" class="rustendo-ping hint" aria-live="polite"></p>
+              <div class="row online-account-links" id="rustendo-account-links">
+                <button id="rustendo-login" type="button" disabled>Entrar no Rustendo</button>
+                <button id="rustendo-logout" type="button" hidden>Sair do Rustendo</button>
+                <a id="rustendo-manage" href="https://rustendo.network/settings" target="_blank" rel="noopener noreferrer">Gerenciar conta</a>
+                <a id="rustendo-register" href="https://rustendo.network/register" target="_blank" rel="noopener noreferrer">Criar conta Rustendo</a>
               </div>
-              <p class="hint" id="nextendo-rebuild" hidden>Atualize a build do jogo para usar o Nextendo.</p>
+              <p class="hint" id="rustendo-rebuild" hidden>Atualize a build do jogo para usar o Rustendo.</p>
             </div>
             <div class="online-block">
               <h2>Salas de Mario Kart 8 Deluxe</h2>
-              <p id="nextendo-count" class="hint" role="status">Entre no Nextendo para ver jogadores e salas.</p>
-              <ul id="nextendo-rooms" class="mp-list"></ul>
+              <p id="rustendo-count" class="hint" role="status">Entre no Rustendo para ver jogadores e salas.</p>
+              <ul id="rustendo-rooms" class="mp-list"></ul>
             </div>
           </section>
           <section id="online-steam-panel" class="online-panel" aria-labelledby="online-steam" hidden>

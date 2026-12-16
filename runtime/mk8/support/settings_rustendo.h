@@ -1,4 +1,4 @@
-// Native Nextendo and Social share one snapshot and the stock scrolling list.
+// Native Rustendo and Social share one snapshot and the stock scrolling list.
 static void draw(Cpu *c);
 static void start_exit(Cpu *c,bool resume);
 static void menu_back_feedback(Cpu *c);
@@ -82,7 +82,7 @@ static bool update_service(void) {
     struct ServicePosition pos={0};
     if(list) pos=service_position();
     bool connected,account;
-    mk8_menu_nextendo_snapshot(&service_incoming,&connected,&account);
+    mk8_menu_rustendo_snapshot(&service_incoming,&connected,&account);
     service_checked_at=plat_now_ns();
     if(service_count && service_connected==connected && account_available==account &&
        !memcmp(&service_incoming,&service_state,sizeof service_state)) return false;
@@ -149,7 +149,7 @@ static bool friends_summary(Mk8MenuLanguage lang,char summary[80]) {
     uint16_t sized[51];
     return utf16_line(sized,50,summary,false)<50;
 }
-static const char *nextendo_tip(Mk8MenuLanguage lang) {
+static const char *rustendo_tip(Mk8MenuLanguage lang) {
     if(menu_level==MENU_ROOM_DETAILS) return mk8_menu_label(lang,mk8_nx_online_play);
     if(!service_connected) return account_available ? mk8_menu_label(lang,mk8_nx_check_account) :
         mk8_menu_text(lang,"Then sign in through your browser.","Depois, entre pelo navegador.","Después, entra desde tu navegador.");
@@ -173,7 +173,7 @@ static const char *nextendo_tip(Mk8MenuLanguage lang) {
     return mk8_menu_label(lang,mk8_nx_online_play);
 }
 
-static void draw_nextendo_header(Cpu *c) {
+static void draw_rustendo_header(Cpu *c) {
     Mk8MenuLanguage lang=mk8_menu_language();
     const char *status;
     char summary[80];
@@ -221,7 +221,7 @@ static unsigned room_detail_row_count(void) {
     return (own_detail() || listed_detail() ? 4u : 1u)+(detail_id[first_id_bytes()] ? 1 : 0);
 }
 
-static void draw_nextendo_row(Cpu *c,unsigned slot,unsigned index) {
+static void draw_rustendo_row(Cpu *c,unsigned slot,unsigned index) {
     Mk8MenuLanguage lang=mk8_menu_language();
     bool detail=menu_level==MENU_ROOM_DETAILS;
     const char *left="",*right="";
@@ -269,7 +269,7 @@ static void draw_nextendo_row(Cpu *c,unsigned slot,unsigned index) {
     visible(c,panes->rows[slot]+0x30,"L_Btn_LR",false);
 }
 
-static void nextendo_input(Cpu *c,uint64_t edge,bool close,bool confirm,bool click,int x,int y) {
+static void rustendo_input(Cpu *c,uint64_t edge,bool close,bool confirm,bool click,int x,int y) {
     int scroll=atomic_exchange(&wheel,0);
     close|=click && x>=20 && x<=340 && y>=600 && y<=680;
     if(menu_level==MENU_ROOM_DETAILS) {
@@ -300,7 +300,7 @@ static void nextendo_input(Cpu *c,uint64_t edge,bool close,bool confirm,bool cli
         if(index<service_count) { service_header=false; focus=index; confirm=true; }
     }
     if(close) {
-        focus=service_parent==MENU_HOME ? HOME_NEXTENDO : 1; service_header=false;
+        focus=service_parent==MENU_HOME ? HOME_RUSTENDO : 1; service_header=false;
         menu_level=service_parent; offset=0;
         menu_back_feedback(c);
     } else if(confirm) {

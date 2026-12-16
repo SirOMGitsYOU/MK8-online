@@ -46,12 +46,12 @@ fn main() {
             fs::write("pack-path.txt",env::var("MK8_ROMFS_OVERLAY").unwrap()).unwrap();
             fs::write("menu-path.txt",env::var("MK8_SETTINGS_ROMFS").unwrap_or_default()).unwrap();
         }
-        if args.iter().any(|arg| arg=="--nextendo-login-play") {
+        if args.iter().any(|arg| arg=="--rustendo-login-play") {
             assert!(env::var_os("MK8_SETTINGS_ROMFS").is_none());
             assert_eq!(env::var("MK8_ROMFS_OVERLAY").unwrap(), "");
             assert!(env::var_os("MK8_MENU_PROTOTYPE").is_none());
-            fs::write("nextendo-theme.txt",fs::read("mk8d.ini").unwrap()).unwrap();
-            fs::write("nextendo-mods.txt",env::var("MK8_NEXTENDO_ROMFS_MODS").unwrap_or_default()).unwrap();
+            fs::write("rustendo-theme.txt",fs::read("mk8d.ini").unwrap()).unwrap();
+            fs::write("rustendo-mods.txt",env::var("MK8_RUSTENDO_ROMFS_MODS").unwrap_or_default()).unwrap();
         }
         return;
     }
@@ -215,7 +215,7 @@ class LifetimeTests(unittest.TestCase):
             self.assertEqual(ini.read_bytes(),light)
             self.assertEqual(json.loads(preference.read_bytes()),legacy)
 
-    def test_ctgp_without_custom_menu_and_nextendo_launch_with_selected_theme(self):
+    def test_ctgp_without_custom_menu_and_rustendo_launch_with_selected_theme(self):
         data=self.base/'pack-menu'
         request,env,launch=self.probe_install(data)
         saves=data/'user-no-mii'
@@ -228,21 +228,21 @@ class LifetimeTests(unittest.TestCase):
         (data/'ctgp.json').write_text('{"enabled":true}')
         request['install']['pack_supported']=True
         request.update(network=None)
-        env.update(MK8_PACK_PROBE='1', MK8_SETTINGS_ROMFS='stale-layout', MK8_NEXTENDO_TEST='1',
-                   RECOMP_NEXTENDO_TLS_PIN='0'*64, RECOMP_NEXTENDO_ZNC_TLS_PIN='1'*64)
+        env.update(MK8_PACK_PROBE='1', MK8_SETTINGS_ROMFS='stale-layout', MK8_RUSTENDO_TEST='1',
+                   RECOMP_NEXTENDO_TLS_PIN='0'*64, RECOMP_RUSTENDO_ZNC_TLS_PIN='1'*64)
         env.pop('MK8_MENU_PROTOTYPE',None)
         result=launch()
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         self.assertEqual(Path((saves/'pack-path.txt').read_text()),pack/'romfs')
         self.assertEqual((saves/'menu-path.txt').read_text(),'')
-        request['nextendo']=True
+        request['rustendo']=True
         for theme in ('Native','Neon','Glacier','Ember'):
-            with self.subTest(nextendo=theme):
+            with self.subTest(rustendo=theme):
                 current=f'theme = {theme}\nvolume = 1.50\n'.encode()
                 ini.write_bytes(current)
                 result=launch()
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-                self.assertEqual((saves/'nextendo-theme.txt').read_bytes(),current)
+                self.assertEqual((saves/'rustendo-theme.txt').read_bytes(),current)
 
     def test_ctgp_custom_menu_launches_before_tools_are_installed(self):
         data = self.base/'pack-menu-no-tools'
@@ -360,8 +360,8 @@ class LifetimeTests(unittest.TestCase):
                 return json.load(response)
         return process, post
 
-    def test_nextendo_mod_choice_reaches_runtime_and_survives_restart(self):
-        data = self.base/'nextendo-modded-launch'
+    def test_rustendo_mod_choice_reaches_runtime_and_survives_restart(self):
+        data = self.base/'rustendo-modded-launch'
         request, _, _ = self.probe_install(data)
         manifest = request['install']
         candidate = data/'candidate.json'
@@ -371,15 +371,15 @@ class LifetimeTests(unittest.TestCase):
         ini = mods/'mods.ini'
         ini.write_text('Sample=1\nOrphan=1\n')
         (mods.parent/'mk8d.ini').write_text('theme = Native\n')
-        result_file = mods.parent/'nextendo-mods.txt'
-        env = dict(MK8_TEST_INPUT_PROBE='1', MK8_NEXTENDO_TEST='1',
-                   RECOMP_NEXTENDO_TLS_PIN='0'*64, RECOMP_NEXTENDO_ZNC_TLS_PIN='1'*64,
-                   MK8_NEXTENDO_ROMFS_MODS='1')
+        result_file = mods.parent/'rustendo-mods.txt'
+        env = dict(MK8_TEST_INPUT_PROBE='1', MK8_RUSTENDO_TEST='1',
+                   RECOMP_NEXTENDO_TLS_PIN='0'*64, RECOMP_RUSTENDO_ZNC_TLS_PIN='1'*64,
+                   MK8_RUSTENDO_ROMFS_MODS='1')
         app, post = self.launcher(data, **env)
         self.assertTrue(post('/api/mii/create', {'name':'Pilot','color':0,'gender':0})['ok'])
         auto = {'startup':'auto'}
-        old = {'nextendo_mod_prompt':True,'can_load_mods':False}
-        choice = {'nextendo_mod_prompt':True,'can_load_mods':True}
+        old = {'rustendo_mod_prompt':True,'can_load_mods':False}
+        choice = {'rustendo_mod_prompt':True,'can_load_mods':True}
         def launch(**options):
             answer = post('/api/play', dict(auto, **options))
             self.assertTrue(answer['ok'], answer)
@@ -389,7 +389,7 @@ class LifetimeTests(unittest.TestCase):
         self.assertFalse(post('/api/play',dict(auto,load_romfs_mods=True))['ok'])
         self.assertFalse(result_file.exists())
 
-        manifest['nextendo_romfs_mods_supported'] = True
+        manifest['rustendo_romfs_mods_supported'] = True
         candidate.write_text(json.dumps(manifest))
         self.assertEqual(post('/api/play',auto)['data'],choice)
         launch(load_romfs_mods=True, remember_mods=True)
@@ -402,13 +402,13 @@ class LifetimeTests(unittest.TestCase):
         launch()
         wait_for(result_file.exists)
         self.assertEqual(result_file.read_text(),'1')
-        self.assertTrue(post('/api/nextendo/mods/reset')['ok'])
+        self.assertTrue(post('/api/rustendo/mods/reset')['ok'])
         self.assertEqual(post('/api/play',auto)['data'],choice)
         result_file.unlink()
         launch(load_romfs_mods=False, remember_mods=True)
         wait_for(result_file.exists)
         self.assertEqual(result_file.read_text(),'')
-        self.assertTrue(post('/api/nextendo/mods/reset')['ok'])
+        self.assertTrue(post('/api/rustendo/mods/reset')['ok'])
         ini.write_text('Sample=0\nOrphan=1\n')
         result_file.unlink()
         launch()

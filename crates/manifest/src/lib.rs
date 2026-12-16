@@ -54,18 +54,18 @@ pub struct Installation {
     pub cups_supported: bool,
     /// This host verifies community TLS by hostname and supports the default in-game hub.
     #[serde(default)]
-    pub nextendo_supported: bool,
+    pub rustendo_supported: bool,
     /// This runtime can apply the launcher-selected temporal upscaler during presentation.
     #[serde(default)]
     pub temporal_upscaling_supported: bool,
     #[serde(default)]
     pub romfs_long_paths_supported: bool,
     #[serde(default)]
-    pub nextendo_session_supported: bool,
+    pub rustendo_session_supported: bool,
     #[serde(default)]
-    pub nextendo_launcher_supported: bool,
+    pub rustendo_launcher_supported: bool,
     #[serde(default)]
-    pub nextendo_romfs_mods_supported: bool,
+    pub rustendo_romfs_mods_supported: bool,
     #[serde(default)]
     pub live_settings_supported: bool,
     /// The host loads all three Menu themes from the shared INI and mounts the wrench for each.

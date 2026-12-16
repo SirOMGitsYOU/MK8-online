@@ -51,7 +51,7 @@ static void load_keyring(void) {
     LOAD(g_free);
     LOAD(g_error_free);
 #undef LOAD
-    schema=api.secret_schema_new("org.mk8online.Nextendo",SCHEMA_NONE,"profile",ATTRIBUTE_STRING,(const char *)NULL);
+    schema=api.secret_schema_new("org.mk8online.Rustendo",SCHEMA_NONE,"profile",ATTRIBUTE_STRING,(const char *)NULL);
 }
 
 typedef struct {
@@ -109,7 +109,7 @@ static bool keyring_request(enum Operation op,const char *profile,char *result,s
                 api.secret_password_free(secret);
             }
         } else if (op==STORE) {
-            ok=api.secret_password_store_sync(schema,NULL,"MK8-online Nextendo",token,request.cancel,&error,
+            ok=api.secret_password_store_sync(schema,NULL,"MK8-online Rustendo",token,request.cancel,&error,
                 "profile",profile,(const char *)NULL)!=0;
         } else ok=clear_entry(profile,request.cancel,&error);
         pthread_mutex_lock(&request.lock);

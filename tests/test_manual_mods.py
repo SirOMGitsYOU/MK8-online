@@ -35,8 +35,8 @@ class InstalledMods(unittest.TestCase):
                                     ('explicit/romfs','explicit'),('pack','pack')]:
                 asset(folder,path,content)
             def run(*args, **env):
-                clean = dict(os.environ, RECOMP_MOD_DIR='', MK8_ROMFS_OVERLAY='', MK8_NEXTENDO_TEST='0',
-                             MK8_NEXTENDO_ROMFS_MODS='0', MK8_SETTINGS_EXPERIMENT='0', MK8_SETTINGS_ROMFS='')
+                clean = dict(os.environ, RECOMP_MOD_DIR='', MK8_ROMFS_OVERLAY='', MK8_RUSTENDO_TEST='0',
+                             MK8_RUSTENDO_ROMFS_MODS='0', MK8_SETTINGS_EXPERIMENT='0', MK8_SETTINGS_ROMFS='')
                 result = subprocess.run([str(exe),*args], cwd=cwd, env={**clean,**env}, capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             run('enable')  # Discover installed folders off by default, then toggle through the real Mods service.
@@ -49,8 +49,8 @@ class InstalledMods(unittest.TestCase):
             asset('mods/B/romfs','NewFolder/Sample.bin','added')
             run('read','NewFolder/Sample.bin','added')
             run('read',path,'explicit',RECOMP_MOD_DIR='explicit')
-            run('read',path,'base',MK8_NEXTENDO_TEST='1')
-            run('read',path,'second',MK8_NEXTENDO_TEST='1',MK8_NEXTENDO_ROMFS_MODS='1')
+            run('read',path,'base',MK8_RUSTENDO_TEST='1')
+            run('read',path,'second',MK8_RUSTENDO_TEST='1',MK8_RUSTENDO_ROMFS_MODS='1')
             common, menu = 'UI/cmn/common.sarc', 'UI/cmn/menu.sarc'
             asset('settings-menu/romfs',menu,'settings')
             asset('settings-menu/romfs',common,'settings-roster')
@@ -75,6 +75,6 @@ class InstalledMods(unittest.TestCase):
             # The real outer mods.c buffer must reject a truncated explicit root.
             oversized = subprocess.run([str(exe),'read',path,'base'],cwd=cwd,
                 env=dict(os.environ,RECOMP_MOD_DIR='x'*18000,MK8_SETTINGS_EXPERIMENT='0',
-                         MK8_ROMFS_OVERLAY='',MK8_NEXTENDO_TEST='0'),capture_output=True,text=True)
+                         MK8_ROMFS_OVERLAY='',MK8_RUSTENDO_TEST='0'),capture_output=True,text=True)
             self.assertNotEqual(oversized.returncode,0)
             self.assertIn('overlay paths too long',oversized.stderr)

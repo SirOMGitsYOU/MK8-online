@@ -9,20 +9,20 @@
 #include <string.h>
 
 extern void game_net_config_set(const char *, const char *);
-extern bool mk8_nextendo_enabled(void);
-extern void mk8_nextendo_launcher_snapshot(void);
-extern void mk8_nextendo_use_account_only(void);
+extern bool mk8_rustendo_enabled(void);
+extern void mk8_rustendo_launcher_snapshot(void);
+extern void mk8_rustendo_use_account_only(void);
 
 static bool open_login(bool open_browser) {
     char url[1024];
     if (!nextendo_begin_sign_in(NULL, url, sizeof url)) {
         NxStatus status; nextendo_status(&status);
-        fprintf(stderr, "Nextendo: %s\n", status.message);
+        fprintf(stderr, "Rustendo: %s\n", status.message);
         return false;
     }
     puts(url); fflush(stdout); // PKCE challenge only, never the verifier or callback code.
-    // MK8_NEXTENDO_BROWSER=1: also open a local test server's http:// page (automated tests leave it unset).
-    const char *opt_in = getenv("MK8_NEXTENDO_BROWSER");
+    // MK8_RUSTENDO_BROWSER=1: also open a local test server's http:// page (automated tests leave it unset).
+    const char *opt_in = getenv("MK8_RUSTENDO_BROWSER");
     bool local = opt_in && !strcmp(opt_in, "1") &&
                  (!strncmp(url, "http://localhost", 16) || !strncmp(url, "http://127.0.0.1", 16));
     if ((open_browser && !strncmp(url, "https://", 8)) || local)
@@ -31,16 +31,16 @@ static bool open_login(bool open_browser) {
 }
 
 // Before game initialization. The launcher owns the private refresh-token slot.
-int mk8_nextendo_launcher_probe(bool login) {
-    if (!mk8_nextendo_enabled()) return 1;
+int mk8_rustendo_launcher_probe(bool login) {
+    if (!mk8_rustendo_enabled()) return 1;
 #ifdef __linux__
-    const char *forget=getenv("MK8_NEXTENDO_FORGET_SAVED");
+    const char *forget=getenv("MK8_RUSTENDO_FORGET_SAVED");
     if (!login && forget && !strcmp(forget,"1")) {
-        extern bool mk8_nextendo_forget_saved(void);
-        return mk8_nextendo_forget_saved() ? 0 : 1;
+        extern bool mk8_rustendo_forget_saved(void);
+        return mk8_rustendo_forget_saved() ? 0 : 1;
     }
 #endif
-    mk8_nextendo_use_account_only();
+    mk8_rustendo_use_account_only();
     bool signed_in = nextendo_signed_in();
     if (login && !signed_in) {
         if (!open_login(!getenv("RECOMP_NEXTENDO_API"))) return 1;
@@ -53,13 +53,13 @@ int mk8_nextendo_launcher_probe(bool login) {
         }
         if (!nextendo_signed_in()) return 1;
     }
-    mk8_nextendo_launcher_snapshot();
+    mk8_rustendo_launcher_snapshot();
     return 0;
 }
 
 // CLI probe runs before data-path/game initialization and never reads game files.
-int mk8_nextendo_probe(bool keep_session) {
-    bool reuse = keep_session && mk8_nextendo_enabled() && nextendo_signed_in();
+int mk8_rustendo_probe(bool keep_session) {
+    bool reuse = keep_session && mk8_rustendo_enabled() && nextendo_signed_in();
     if (!reuse && !open_login(keep_session)) return 1;
     for (int i = 0; i < 3100; ++i) {
         NxStatus status; nextendo_status(&status);
@@ -75,7 +75,7 @@ int mk8_nextendo_probe(bool keep_session) {
             }
             puts(ok ? "OAuth and NEX token validated; gameplay not verified." : "OAuth accepted; NEX token unavailable.");
             if (ok) {
-                mk8_nextendo_load_country();
+                mk8_rustendo_load_country();
                 game_net_config_set("backend", "nextendo");
                 net_config_reload();
                 char jwt[4096];
@@ -83,7 +83,7 @@ int mk8_nextendo_probe(bool keep_session) {
                 mbedtls_platform_zeroize(jwt, sizeof jwt);
                 puts(ok ? "BAAS adapter generated a token; server acceptance not verified." : "BAAS adapter unavailable or online access refused.");
             }
-            if (ok && getenv("MK8_NEXTENDO_SOCIAL_TEST")) {
+            if (ok && getenv("MK8_RUSTENDO_SOCIAL_TEST")) {
                 Mk8Social *social=calloc(1,sizeof *social);
                 if (!social) return 2;
                 // Exercise the guest's cold read before the overlay has been opened.
@@ -116,7 +116,7 @@ int mk8_nextendo_probe(bool keep_session) {
             return ok ? 0 : 2;
         }
         if (status.state == NX_ERROR) {
-            fprintf(stderr, "Nextendo: %s\n", status.message);
+            fprintf(stderr, "Rustendo: %s\n", status.message);
             nextendo_sign_out();
             return 1;
         }

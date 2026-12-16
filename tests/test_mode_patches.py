@@ -25,7 +25,7 @@ class ModePatchTests(unittest.TestCase):
             self.assertIn('use LAN Play, not Wireless Play', error)
             self.assertNotIn('TGRCode sometimes asks', error)
             # (the signed-in branches of upstream stay as they are)
-            self.assertIn("You're signed in to Nextendo", notice)
+            self.assertIn("You're signed in to Rustendo", notice)
             source = (runtime/'hle/input.c').read_text(encoding='utf-8')
             self.assertIn('MK8_TRACE_PADS', source)
             self.assertEqual(source.count('mk8_pad_kind = '), 6)

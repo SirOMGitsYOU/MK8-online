@@ -102,7 +102,7 @@ class LauncherTests(unittest.TestCase):
         token = page.locator('meta[name="mk8-token"]').get_attribute("content")
         headers = {"X-MK8-Token": token}
         status = page.request.get(self.urls[0] + "/api/status", headers=headers).json()["data"]
-        status.update(candidate=True, nextendo_supported=True, nextendo_trusted=False)
+        status.update(candidate=True, rustendo_supported=True, rustendo_trusted=False)
         page.route("**/api/status", lambda route: route.fulfill(json={"ok": True, "data": status}))
         page.route("**/api/mii/active", lambda route: route.fulfill(json={"ok": True, "data": "Piloto"}))
         launches = []
@@ -112,12 +112,12 @@ class LauncherTests(unittest.TestCase):
             route.fulfill(json={"ok": True, "data": {}})
 
         def trust(route):
-            self.assertEqual(route.request.post_data_json, {"key": status["nextendo_game_key"]})
-            status["nextendo_trusted"] = True
+            self.assertEqual(route.request.post_data_json, {"key": status["rustendo_game_key"]})
+            status["rustendo_trusted"] = True
             route.fulfill(json={"ok": True, "data": {}})
 
         page.route("**/api/play", play)
-        page.route("**/api/nextendo/trust", trust)
+        page.route("**/api/rustendo/trust", trust)
         page.locator('[data-tab="play"]').click()
         page.evaluate("refresh()")
         page.locator("#language").select_option("en")
@@ -131,8 +131,8 @@ class LauncherTests(unittest.TestCase):
                 Math.abs(parseFloat(fontSize) / node.offsetHeight - 0.4) < 0.01;
         }"""))
         start.click()
-        expect(page.locator("#nextendo-consent")).to_be_visible()
-        page.locator("#nextendo-cancel").click()
+        expect(page.locator("#rustendo-consent")).to_be_visible()
+        page.locator("#rustendo-cancel").click()
         self.assertEqual(launches, [])
         selectors = page.locator("#play .play-shortcuts")
         before = selectors.bounding_box()
@@ -161,10 +161,10 @@ class LauncherTests(unittest.TestCase):
             offline.click()
         page.wait_for_function("() => !busy")
         self.assertEqual(launches, [{"startup": "offline"}])
-        expect(page.locator("#nextendo-consent")).to_be_hidden()
+        expect(page.locator("#rustendo-consent")).to_be_hidden()
         start.click()
         with page.expect_response("**/api/play"):
-            page.locator("#nextendo-accept").click()
+            page.locator("#rustendo-accept").click()
         self.assertEqual(launches[-1], {"startup": "auto"})
         page.locator("#language").select_option("pt-BR")
         page.close()
@@ -300,12 +300,12 @@ class LauncherTests(unittest.TestCase):
         dialog.get_by_role("button", name="OK", exact=True).click()
         expect(dialog).to_be_hidden()
 
-    def test_ctgp_start_skips_nextendo_consent_and_shows_startup_notice(self):
+    def test_ctgp_start_skips_rustendo_consent_and_shows_startup_notice(self):
         page = self.page()
         self.addCleanup(page.close)
         page.locator("#language").select_option("en")
         status = page.evaluate("api('status')")
-        status.update(candidate=True, nextendo_supported=True, nextendo_trusted=False,
+        status.update(candidate=True, rustendo_supported=True, rustendo_trusted=False,
                       ctgp={"enabled": True, "installed": True, "state": "ready"})
         page.route("**/api/status", lambda route: route.fulfill(json={"ok": True, "data": status}))
         page.route("**/api/mii/active", lambda route: route.fulfill(json={"ok": True, "data": "Pilot"}))
@@ -319,15 +319,15 @@ class LauncherTests(unittest.TestCase):
         page.evaluate("refresh()")
         page.locator("#play-main").click()
         expect(page.locator("#notice")).to_have_text("Starting the game with CTGP Deluxe and DLC enabled. Please wait…")
-        expect(page.locator("#nextendo-consent")).to_be_hidden()
-        expect(page.locator("#nextendo-mods-dialog")).to_be_hidden()
+        expect(page.locator("#rustendo-consent")).to_be_hidden()
+        expect(page.locator("#rustendo-mods-dialog")).to_be_hidden()
 
-    def test_nextendo_romfs_mod_prompt(self):
+    def test_rustendo_romfs_mod_prompt(self):
         page = self.page()
         try:
             status = page.evaluate("api('status')")
-            status.update(candidate=True, nextendo_supported=True, nextendo_trusted=True,
-                          nextendo_mod_choice_saved=False)
+            status.update(candidate=True, rustendo_supported=True, rustendo_trusted=True,
+                          rustendo_mod_choice_saved=False)
             page.route("**/api/status", lambda route: route.fulfill(json={"ok": True, "data": status}))
             page.route("**/api/mii/active", lambda route: route.fulfill(json={"ok": True, "data": "Pilot"}))
             launches = []
@@ -337,24 +337,24 @@ class LauncherTests(unittest.TestCase):
                 launches.append(body)
                 choice = body.get("load_romfs_mods")
                 can_load = not status.get("old_runtime", False)
-                if choice is None and not status["nextendo_mod_choice_saved"]:
+                if choice is None and not status["rustendo_mod_choice_saved"]:
                     return route.fulfill(json={"ok": True, "data": {
-                        "nextendo_mod_prompt": True, "can_load_mods": can_load,
+                        "rustendo_mod_prompt": True, "can_load_mods": can_load,
                     }})
                 if body.get("remember_mods"):
-                    status["nextendo_mod_choice_saved"] = True
+                    status["rustendo_mod_choice_saved"] = True
                 route.fulfill(json={"ok": True, "data": {}})
 
             page.route("**/api/play", play)
             def reset_choice(route):
-                status["nextendo_mod_choice_saved"] = False
+                status["rustendo_mod_choice_saved"] = False
                 route.fulfill(json={"ok": True, "data": {}})
 
-            page.route("**/api/nextendo/mods/reset", reset_choice)
+            page.route("**/api/rustendo/mods/reset", reset_choice)
             page.locator("#language").select_option("en")
             page.locator('[data-tab="play"]').click()
             start = page.locator("#play-main")
-            dialog = page.get_by_role("dialog", name="Load mods with Nextendo?")
+            dialog = page.get_by_role("dialog", name="Load mods with Rustendo?")
             start.click()
             expect(dialog).to_be_visible()
             checkbox = dialog.get_by_label("Don't show this again").bounding_box()
@@ -381,7 +381,7 @@ class LauncherTests(unittest.TestCase):
             expect(dialog).to_be_hidden()
             page.locator('[data-tab="settings"]').click()
             page.get_by_role("tab", name="Launcher settings", exact=True).click()
-            reset = page.get_by_role("button", name="Reset Nextendo mods prompt")
+            reset = page.get_by_role("button", name="Reset Rustendo mods prompt")
             reset.click()
             expect(reset).to_be_disabled()
             page.wait_for_function("() => !busy")
@@ -399,7 +399,7 @@ class LauncherTests(unittest.TestCase):
         page = self.page()
         page.locator("#language").select_option("en")
         status = page.evaluate("api('status')")
-        status.update(candidate=True, candidate_stale=False, nextendo_supported=False)
+        status.update(candidate=True, candidate_stale=False, rustendo_supported=False)
         page.route("**/api/status", lambda route: route.fulfill(json={"ok": True, "data": status}))
         page.route("**/api/mii/active", lambda route: route.fulfill(json={"ok": True, "data": "Pilot"}))
         launches = []
@@ -432,29 +432,29 @@ class LauncherTests(unittest.TestCase):
         page.locator("#language").select_option("pt-BR")
         page.close()
 
-    def test_nextendo_account_consent_and_backend_guard(self):
+    def test_rustendo_account_consent_and_backend_guard(self):
         page = self.page()
         try:
             page.locator('[data-tab="session"]').click()
-            login_button = page.locator('#nextendo-login')
+            login_button = page.locator('#rustendo-login')
             expect(login_button).to_be_visible()
             expect(login_button).to_be_disabled()
-            expect(page.locator('#play-nextendo')).to_have_count(0)
+            expect(page.locator('#play-rustendo')).to_have_count(0)
             token = page.locator('meta[name="mk8-token"]').get_attribute('content')
             headers = {'X-MK8-Token': token}
             refused = page.request.post(self.urls[0]+'/api/play', headers=headers,
-                                        data=json.dumps({'online':False, 'nextendo':True})).json()
+                                        data=json.dumps({'online':False, 'rustendo':True})).json()
             self.assertFalse(refused['ok'])
-            self.assertRegex(refused['error'], 'Mii|Nextendo')
+            self.assertRegex(refused['error'], 'Mii|Rustendo')
             status = page.request.get(self.urls[0]+'/api/status', headers=headers).json()['data']
-            key = status['nextendo_game_key']
-            invalid = page.request.post(self.urls[0]+'/api/nextendo/trust', headers=headers,
+            key = status['rustendo_game_key']
+            invalid = page.request.post(self.urls[0]+'/api/rustendo/trust', headers=headers,
                                         data=json.dumps({'key':'0'*64})).json()
             self.assertFalse(invalid['ok'])
-            status.update(nextendo_supported=False, nextendo_trusted=False, candidate=True, game_pid=None)
+            status.update(rustendo_supported=False, rustendo_trusted=False, candidate=True, game_pid=None)
             state = dict(supported=False, signed_in=False, signing_in=False, can_change=True)
             page.route('**/api/status', lambda route: route.fulfill(json={'ok': True, 'data': status}))
-            page.route('**/api/nextendo/state', lambda route: route.fulfill(json={'ok': True, 'data': state}))
+            page.route('**/api/rustendo/state', lambda route: route.fulfill(json={'ok': True, 'data': state}))
             calls = []
 
             def login(route):
@@ -462,35 +462,35 @@ class LauncherTests(unittest.TestCase):
                 state['signing_in'] = True
                 route.fulfill(json={'ok': True, 'data': {}})
 
-            page.route('**/api/nextendo/login', login)
-            expect(page.locator('#nextendo-rebuild')).to_be_visible()
-            status['nextendo_supported'] = state['supported'] = True
+            page.route('**/api/rustendo/login', login)
+            expect(page.locator('#rustendo-rebuild')).to_be_visible()
+            status['rustendo_supported'] = state['supported'] = True
             expect(login_button).to_be_enabled()
             login_button.click()
-            expect(page.locator('#nextendo-key')).to_have_text(key)
-            page.locator('#nextendo-cancel').click()
+            expect(page.locator('#rustendo-key')).to_have_text(key)
+            page.locator('#rustendo-cancel').click()
             self.assertFalse(calls)
             login_button.click()
-            expect(page.locator('#nextendo-consent')).to_be_visible()
-            with page.expect_response('**/api/nextendo/login'):
-                page.locator('#nextendo-accept').click()
+            expect(page.locator('#rustendo-consent')).to_be_visible()
+            with page.expect_response('**/api/rustendo/login'):
+                page.locator('#rustendo-accept').click()
             self.assertEqual(calls, [{}])
             actual = page.request.get(self.urls[0]+'/api/status', headers=headers).json()['data']
-            self.assertTrue(actual['nextendo_trusted'])
-            status['nextendo_trusted'] = True
-            expect(page.locator('#nextendo-logout')).to_have_text('Cancelar login')
+            self.assertTrue(actual['rustendo_trusted'])
+            status['rustendo_trusted'] = True
+            expect(page.locator('#rustendo-logout')).to_have_text('Cancelar login')
             page.locator('#language').select_option('en')
-            expect(page.locator('#nextendo-manage')).to_have_text('Manage account')
+            expect(page.locator('#rustendo-manage')).to_have_text('Manage account')
             state.update(signing_in=False, can_change=False)
             status['game_pid'] = 123
             expect(login_button).to_be_disabled()
-            message = 'Link Discord under Online → Nextendo → Manage account, then try again.'
-            status.update(game_pid=None, game_exit='exit code: 2', nextendo_refusal_message=message)
+            message = 'Rustendo refused online play: the account is suspended. See Online → Rustendo → Manage account.'
+            status.update(game_pid=None, game_exit='exit code: 2', rustendo_refusal_message=message)
             expect(page.locator('#notice')).to_have_text(message)
             expect(page.locator('#game-state')).to_have_text(message)
-            status.update(nextendo_refusal_message='Nextendo refused online access: maintenance', last_report='report-2.zip')
-            expect(page.locator('#notice')).to_have_text('Nextendo refused online access: maintenance')
-            status.update(nextendo_refusal_message=None, last_report='report-3.zip')
+            status.update(rustendo_refusal_message='Rustendo refused online access: maintenance', last_report='report-2.zip')
+            expect(page.locator('#notice')).to_have_text('Rustendo refused online access: maintenance')
+            status.update(rustendo_refusal_message=None, last_report='report-3.zip')
             expect(page.locator('#notice')).to_have_text('The game exited with an error. A report was saved in Support.')
         finally:
             page.close()
@@ -1147,10 +1147,10 @@ class LauncherTests(unittest.TestCase):
     def test_online_services_show_account_and_multiple_friend_rooms(self):
         page = self.page()
         status = page.evaluate("api('status')")
-        status['nextendo_trusted'] = True
+        status['rustendo_trusted'] = True
         page.route("**/api/status", lambda route: route.fulfill(json={"ok": True, "data": status}))
         state = dict(supported=True, signed_in=False, signing_in=False, can_change=True, rooms=None)
-        page.route("**/api/nextendo/state", lambda route: route.fulfill(json={"ok": True, "data": state}))
+        page.route("**/api/rustendo/state", lambda route: route.fulfill(json={"ok": True, "data": state}))
 
         def login(route):
             state.update(signing_in=True)
@@ -1160,8 +1160,8 @@ class LauncherTests(unittest.TestCase):
             state.update(signed_in=False, username="", rooms=None)
             route.fulfill(json={"ok": True, "data": {}})
 
-        page.route("**/api/nextendo/login", login)
-        page.route("**/api/nextendo/logout", logout)
+        page.route("**/api/rustendo/login", login)
+        page.route("**/api/rustendo/logout", logout)
         steam = {"invites": [], "room": None, "friends": [
             {"id": "1", "name": "Ana", "room": "100", "presence": "online"},
             {"id": "2", "name": "Ben", "room": "200", "presence": "online"},
@@ -1169,20 +1169,20 @@ class LauncherTests(unittest.TestCase):
         page.route("**/api/steam/friends", lambda route: route.fulfill(json={"ok": True, "data": steam}))
         page.locator('[data-tab="session"]').click()
         expect(page.locator("#online-steam-panel")).to_be_hidden()
-        page.wait_for_function("() => ['online-nextendo', 'online-steam'].every(id => $(id).querySelector('img').naturalWidth > 0)")
-        expect(page.locator("#nextendo-manage")).to_have_attribute("href", "https://nextendo.network/account")
+        page.wait_for_function("() => ['online-rustendo', 'online-steam'].every(id => $(id).querySelector('img').naturalWidth > 0)")
+        expect(page.locator("#rustendo-manage")).to_have_attribute("href", "https://rustendo.network/settings")
         page.evaluate("refresh()")
-        page.locator("#nextendo-login").click()
-        expect(page.locator("#nextendo-logout")).to_have_text("Cancelar login")
+        page.locator("#rustendo-login").click()
+        expect(page.locator("#rustendo-logout")).to_have_text("Cancelar login")
         state.update(signed_in=True, signing_in=False, username="Ana", players=7,
                      rooms=[{"mode": "Worldwide", "state": "waiting", "players": 7, "capacity": 12}])
-        expect(page.locator("#nextendo-profile")).to_have_text("Jogando como: Ana")
-        expect(page.locator("#nextendo-register")).to_be_hidden()
-        expect(page.locator("#nextendo-count")).to_have_text("7 jogadores online")
-        expect(page.locator("#nextendo-rooms li")).to_have_text("Worldwide7/12")
-        page.locator("#nextendo-logout").click()
-        expect(page.locator("#nextendo-login")).to_be_visible()
-        expect(page.locator("#nextendo-rooms li")).to_have_count(0)
+        expect(page.locator("#rustendo-profile")).to_have_text("Jogando como: Ana")
+        expect(page.locator("#rustendo-register")).to_be_hidden()
+        expect(page.locator("#rustendo-count")).to_have_text("7 jogadores online")
+        expect(page.locator("#rustendo-rooms li")).to_have_text("Worldwide7/12")
+        page.locator("#rustendo-logout").click()
+        expect(page.locator("#rustendo-login")).to_be_visible()
+        expect(page.locator("#rustendo-rooms li")).to_have_count(0)
         page.locator("#online-steam").click()
         expect(page.locator("#steam-state")).to_have_text("Steam em execução.")
         expect(page.locator("#steam-rooms li")).to_have_count(2)

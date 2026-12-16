@@ -184,7 +184,7 @@ extern "C" bool mk8_mods_detail_back(void) {
     can_sign_in=can_sign_in && st.state!=NX_WAITING_BROWSER;
 #endif
     if (!can_sign_in) opt_disable_next();
-    if (opt_action("Nextendo account",val,ad) && can_sign_in) sign_in();''')
+    if (opt_action("Rustendo account",val,ad) && can_sign_in) sign_in();''')
     text = replace(text, '#include "option_rows.h"', '#include "option_rows.h"\n#include "imgui.h"\n#include "menu_exit.h"')
     text = replace(text, '        if (opt_action("Restart the game now",',
                    '        static bool failed;\n        if (mk8_menu_exit_ready(opt_action("Restart the game now",')

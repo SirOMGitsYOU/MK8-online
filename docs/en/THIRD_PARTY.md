@@ -10,7 +10,7 @@ The launcher sidebar uses the GitHub and Discord marks from Bootstrap Icons 1.11
 
 ## Online service icons
 
-The launcher uses the supplied Steam and Nextendo service marks to identify the two Online selectors.
+The launcher uses the supplied Steam service mark and the Rustendo app icon (from the Rustendo website, `public/web-app-manifest-512x512.png`) to identify the two Online selectors. Online play moved from Nextendo to Rustendo on 2026-12-13; the Nextendo sections below are kept as the record of what was consulted then.
 
 ## Mii creator
 

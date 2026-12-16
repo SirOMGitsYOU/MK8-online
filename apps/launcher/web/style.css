@@ -5,7 +5,7 @@
   font-display: block;
 }
 
-#nextendo-consent {
+#rustendo-consent {
   width: min(30rem, 90vw);
   padding: 1.5rem;
   border: 1px solid var(--line);
@@ -13,8 +13,8 @@
   background: var(--surface);
   color: inherit;
 }
-#nextendo-consent::backdrop { background: rgb(0 0 0 / 65%); }
-#nextendo-key { display: block; overflow-wrap: anywhere; }
+#rustendo-consent::backdrop { background: rgb(0 0 0 / 65%); }
+#rustendo-key { display: block; overflow-wrap: anywhere; }
 :root {
   color-scheme: dark;
   --bg: #151516;
@@ -317,10 +317,10 @@ main > #play { flex: 1 0 auto; position: relative; isolation: isolate; }
   pointer-events: none;
 }
 .upscale-hint { color: var(--warn); }
-.nextendo-ping::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .45rem; border-radius: 50%; background: var(--line-2); vertical-align: .05rem; }
-.nextendo-ping[data-quality=good]::before { background: var(--ok); }
-.nextendo-ping[data-quality=fair]::before { background: var(--warn); }
-.nextendo-ping[data-quality=poor]::before, .nextendo-ping[data-quality=down]::before { background: var(--bad); }
+.rustendo-ping::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .45rem; border-radius: 50%; background: var(--line-2); vertical-align: .05rem; }
+.rustendo-ping[data-quality=good]::before { background: var(--ok); }
+.rustendo-ping[data-quality=fair]::before { background: var(--warn); }
+.rustendo-ping[data-quality=poor]::before, .rustendo-ping[data-quality=down]::before { background: var(--bad); }
 .play-art-loading {
   position: absolute;
   inset-block-end: calc(100% + .75rem);
@@ -618,10 +618,10 @@ main > #support > footer { text-align: center; color: var(--muted); font-size: 0
 .online-panel { display: grid; gap: 1.15rem; padding-inline: clamp(.6rem, 1.6vw, 1.15rem); }
 .online-block + .online-block { padding-top: 1.15rem; border-top: 1px solid var(--line); }
 .online-block h2 { margin-bottom: .4rem; }
-.online-account-links #nextendo-manage { padding:.65rem 1.1rem; border:1px solid var(--line-2); background:var(--surface-2); color:var(--text); text-decoration:none; font-weight:550; }
-.online-account-links #nextendo-manage:is(:hover,:focus-visible) { border-color:var(--accent); }
-.online-account-links #nextendo-register { margin-inline-start:.35rem; font-size:.85rem; }
-#nextendo-rooms { padding-inline-start:.9rem; }
+.online-account-links #rustendo-manage { padding:.65rem 1.1rem; border:1px solid var(--line-2); background:var(--surface-2); color:var(--text); text-decoration:none; font-weight:550; }
+.online-account-links #rustendo-manage:is(:hover,:focus-visible) { border-color:var(--accent); }
+.online-account-links #rustendo-register { margin-inline-start:.35rem; font-size:.85rem; }
+#rustendo-rooms { padding-inline-start:.9rem; }
 .online-block details { margin-top:.85rem; }
 .online-block summary { cursor:pointer; color:var(--muted); }
 .online-block details label { margin-top:.65rem; }

@@ -448,9 +448,9 @@ def finish(config, local, executable=None):
                  'files': files, 'data_root': str(data), 'shader_root': str(local/'user/shaders'), 'gameplay_verified': False, 'dlc_supported': True,
                  'split_screen_60fps_supported': guest_has_split_screen_hook(files),
                  'pack_supported': True,  # runtime/mk8/support/romfs_overlay.c: MK8_ROMFS_OVERLAY
-                 'nextendo_supported': True, 'cups_supported': True, 'temporal_upscaling_supported': True,
-                 'nextendo_romfs_mods_supported': True,
-                 'romfs_long_paths_supported': True, 'nextendo_session_supported': True, 'nextendo_launcher_supported': True, 'live_settings_supported': True,
+                 'rustendo_supported': True, 'cups_supported': True, 'temporal_upscaling_supported': True,
+                 'rustendo_romfs_mods_supported': True,
+                 'romfs_long_paths_supported': True, 'rustendo_session_supported': True, 'rustendo_launcher_supported': True, 'live_settings_supported': True,
                  'direct_lan_guest_supported': guest_has_direct_lan(files), 'bloom_supported': True,
                  'controller_vibration_supported': True, 'rumble_intensity_supported': True, 'stick_deadzone_supported': True, 'course_music_supported': True,
                  'menu_themes_supported': True, 'menu_light_themes_supported': False, 'native_menu_palettes': True}
@@ -501,12 +501,12 @@ def update_runtime(local, candidate, source, output, identity, *, check_library=
     candidate['identity'] = hashlib.sha256(json.dumps({'generation': identity, 'files': candidate['files'], 'exe': candidate['executable']}, sort_keys=True).encode()).hexdigest()
     candidate['dlc_supported'] = True
     candidate['pack_supported'] = True
-    candidate['nextendo_supported'] = True
+    candidate['rustendo_supported'] = True
     candidate['temporal_upscaling_supported'] = True
     candidate['romfs_long_paths_supported'] = True
-    candidate['nextendo_session_supported'] = True
-    candidate['nextendo_launcher_supported'] = True
-    candidate['nextendo_romfs_mods_supported'] = True
+    candidate['rustendo_session_supported'] = True
+    candidate['rustendo_launcher_supported'] = True
+    candidate['rustendo_romfs_mods_supported'] = True
     candidate['live_settings_supported'] = True
     candidate['menu_themes_supported'] = True
     candidate['menu_light_themes_supported'] = False

@@ -29,16 +29,16 @@ static inline const char *const *mk8_theme_labels(Mk8MenuLanguage language) {
 static const Mk8MenuLabel mk8_theme_title={"Menu theme","Tema do menu","Tema del menú"};
 static const Mk8MenuLabel mk8_theme_help={"Changes the menu and notifications.","Altera o menu e as notificações.","Cambia el menú y las notificaciones."};
 
-enum Mk8MenuPage { MENU_PLAY, MENU_NEXTENDO, MENU_SOCIAL, MENU_SETTINGS, MENU_EXIT, MENU_PAGE_COUNT };
+enum Mk8MenuPage { MENU_PLAY, MENU_RUSTENDO, MENU_SOCIAL, MENU_SETTINGS, MENU_EXIT, MENU_PAGE_COUNT };
 static const Mk8MenuLabel mk8_menu_pages[MENU_PAGE_COUNT] = {
-    {"Play","Jogar","Jugar"}, {"Nextendo","Nextendo","Nextendo"}, {"Social","Social","Social"},
+    {"Play","Jogar","Jugar"}, {"Rustendo","Rustendo","Rustendo"}, {"Social","Social","Social"},
     {"Settings","Ajustes","Ajustes"}, {"Quit","Sair","Salir"}
 };
-enum { HOME_PLAY, HOME_NEXTENDO, HOME_SETTINGS, HOME_EXIT, HOME_COUNT };
-static const enum Mk8MenuPage mk8_home_pages[HOME_COUNT]={MENU_PLAY,MENU_NEXTENDO,MENU_SETTINGS,MENU_EXIT};
+enum { HOME_PLAY, HOME_RUSTENDO, HOME_SETTINGS, HOME_EXIT, HOME_COUNT };
+static const enum Mk8MenuPage mk8_home_pages[HOME_COUNT]={MENU_PLAY,MENU_RUSTENDO,MENU_SETTINGS,MENU_EXIT};
 static inline unsigned mk8_home_row(int page) {
     if (page==MENU_EXIT) return HOME_EXIT;
-    return page==MENU_SETTINGS ? HOME_SETTINGS : page==MENU_PLAY ? HOME_PLAY : HOME_NEXTENDO;
+    return page==MENU_SETTINGS ? HOME_SETTINGS : page==MENU_PLAY ? HOME_PLAY : HOME_RUSTENDO;
 }
 static const Mk8MenuLabel mk8_nx_views[]={{"Rooms","Salas","Salas"},{"Friends","Amigos","Amigos"}};
 

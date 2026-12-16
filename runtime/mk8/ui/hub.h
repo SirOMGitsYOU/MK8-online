@@ -3,7 +3,7 @@
 #include "settings_catalog.h"
 #include "menu_launcher_actions.h"
 #include "menu_play.h"
-#include "menu_nextendo.h"
+#include "menu_rustendo.h"
 extern "C" {
 #include "net/nextendo.h"
 #include "net/netcfg.h"
@@ -27,7 +27,7 @@ static void mk8_read_social(Mk8Social *out,bool connected) {
     } else memset(out,0,sizeof *out);
 }
 
-extern "C" void mk8_menu_nextendo_snapshot(Mk8Social *out,bool *connected,bool *account_available) {
+extern "C" void mk8_menu_rustendo_snapshot(Mk8Social *out,bool *connected,bool *account_available) {
     Mk8PlaySession session;
     mk8_menu_play_session(&session);
     *connected=session.connected;
@@ -42,7 +42,7 @@ static bool mk8_hub_enabled() {
 
 static const char *hub_text(const char *pt, const char *en, const char *es) { return mk8_ui_text(pt, en, es); }
 
-static void mk8_nextendo_start_notice() {
+static void mk8_rustendo_start_notice() {
     static bool checked;
     if (checked) return;
     checked = true;
@@ -51,7 +51,7 @@ static void mk8_nextendo_start_notice() {
     if (!mii || !*mii || !nextendo_pid() || net_backend() != NET_BACKEND_NEXTENDO) return;
     bool named = nextendo_username(account, sizeof account);
     snprintf(message, sizeof message, "%s%s%s  ·  Mii: %s",
-             hub_text("Jogando via Nextendo", "Playing on Nextendo", "Jugando en Nextendo"),
+             hub_text("Jogando via Rustendo", "Playing on Rustendo", "Jugando en Rustendo"),
              named ? "  ·  " : "", named ? account : "", mii);
     menu_notice(message, 7);
 }
@@ -93,10 +93,10 @@ static void mk8_hub_draw(float scale) {
     };
     static int page = MENU_PLAY, settings_page = MENU_QUICK;
     static int account_return=-1;
-    static bool nextendo_from_play,focus_account,focus_play,reset_room_scroll,reset_friend_scroll;
+    static bool rustendo_from_play,focus_account,focus_play,reset_room_scroll,reset_friend_scroll;
     auto open_home_page=[&](int destination) {
         if (page==MENU_EXIT && destination!=MENU_EXIT) mk8_quit_detail_back();
-        page=destination; account_return=-1; nextendo_from_play=focus_account=focus_play=false;
+        page=destination; account_return=-1; rustendo_from_play=focus_account=focus_play=false;
         reset_room_scroll=reset_friend_scroll=true;
     };
     static bool initialized;
@@ -182,7 +182,7 @@ static void mk8_hub_draw(float scale) {
     ImGui::EndChild();
     ImGui::PopStyleVar();
     ImGui::SameLine(0,28*scale);
-    const char *body_id=page==MENU_NEXTENDO ? "hub-rooms" : page==MENU_SOCIAL ? "hub-friends" : "hub-content";
+    const char *body_id=page==MENU_RUSTENDO ? "hub-rooms" : page==MENU_SOCIAL ? "hub-friends" : "hub-content";
     ImGui::BeginChild(body_id, ImVec2(0,body_h));
     static int last_page = -1;
     static float reveal = 1;
@@ -200,18 +200,18 @@ static void mk8_hub_draw(float scale) {
         ImGui::PopStyleColor();
         if (ImGui::GetContentRegionAvail().x > 630*scale) ImGui::SameLine();
         if(focus_play) { ImGui::SetKeyboardFocusHere(); focus_play=false; }
-        if (ImGui::Button(mk8_menu_label(language,mk8_play_open_nextendo), ImVec2(300*scale,64*scale))) {
-            open_home_page(MENU_NEXTENDO); nextendo_from_play=true;
+        if (ImGui::Button(mk8_menu_label(language,mk8_play_open_rustendo), ImVec2(300*scale,64*scale))) {
+            open_home_page(MENU_RUSTENDO); rustendo_from_play=true;
         }
         ImGui::Spacing(); ImGui::Separator();
         ImGui::TextColored(muted,"%s",tr("This session", "Nesta sessão", "Esta sesión"));
         ImGui::Text("%s: %s",mk8_menu_label(language,mk8_play_account_label),play_text(PLAY_ACCOUNT));
         ImGui::Text("%s: %s",mk8_menu_label(language,mk8_play_content_label),play_text(PLAY_CONTENT));
         mk8_draw_launcher_actions(language);
-    } else if (page == MENU_NEXTENDO || page == MENU_SOCIAL) {
+    } else if (page == MENU_RUSTENDO || page == MENU_SOCIAL) {
         for (int view=0;view<2;view++) {
             if(view) ImGui::SameLine();
-            int destination=view ? MENU_SOCIAL : MENU_NEXTENDO;
+            int destination=view ? MENU_SOCIAL : MENU_RUSTENDO;
             ImGui::PushStyleColor(ImGuiCol_Button,page==destination ? style.Colors[ImGuiCol_Header] : style.Colors[ImGuiCol_Button]);
             if(ImGui::Button(mk8_menu_label(language,mk8_nx_views[view]))) page=destination;
             ImGui::PopStyleColor();
@@ -222,7 +222,7 @@ static void mk8_hub_draw(float scale) {
         else if (social_state.busy) ImGui::TextColored(muted,"%s",mk8_menu_label(language,mk8_nx_loading));
         else ImGui::TextColored(muted,"%s",mk8_menu_label(language,mk8_nx_refresh_interval));
         ImGui::Spacing();
-        if (page == MENU_NEXTENDO && connected) {
+        if (page == MENU_RUSTENDO && connected) {
             if (!social_state.listings_ok) ImGui::TextWrapped("%s",social_state.listings_error);
             else {
                 ImGui::Text(tr("%d players online   |   %d rooms", "%d jogadores online   |   %d salas", "%d jugadores en línea   |   %d salas"),social_state.online_players,social_state.lobby_count);
@@ -274,7 +274,7 @@ static void mk8_hub_draw(float scale) {
                 ImGui::PopStyleColor();
             }
             ImGui::Spacing(); ImGui::Separator();
-            ImGui::TextWrapped("%s",tr("Nextendo is connected. Return to the game and select Online Play to find a race. You can browse rooms and check your account here.", "Nextendo conectado: volte ao jogo e escolha Online Play para encontrar uma corrida. Este painel permite consultar as salas e sua conta.", "Nextendo está conectado. Vuelve al juego y selecciona Juego en línea para buscar una carrera. Aquí puedes consultar las salas y tu cuenta."));
+            ImGui::TextWrapped("%s",tr("Rustendo is connected. Return to the game and select Online Play to find a race. You can browse rooms and check your account here.", "Rustendo conectado: volte ao jogo e escolha Online Play para encontrar uma corrida. Este painel permite consultar as salas e sua conta.", "Rustendo está conectado. Vuelve al juego y selecciona Juego en línea para buscar una carrera. Aquí puedes consultar las salas y tu cuenta."));
         } else if (page == MENU_SOCIAL && connected) {
             if (!social_state.friends_ok) ImGui::TextWrapped("%s",social_state.friends_error);
             else {
@@ -342,7 +342,7 @@ static void mk8_hub_draw(float scale) {
         else if (settings_page == MENU_CONTROLS) tab_about();
         else if (settings_page == MENU_MODS) tab_mods();
         else if (online_rows_available()) tab_online();
-        else ImGui::TextWrapped("%s",tr("Choose Play on Nextendo in the launcher, then sign in through your browser.", "No launcher, selecione Jogar no Nextendo e faça login pelo navegador.", "Selecciona Jugar en Nextendo en el lanzador e inicia sesión en el navegador."));
+        else ImGui::TextWrapped("%s",tr("Choose Play on Rustendo in the launcher, then sign in through your browser.", "No launcher, selecione Jogar no Rustendo e faça login pelo navegador.", "Selecciona Jugar en Rustendo en el lanzador e inicia sesión en el navegador."));
     }
     ImGui::PopStyleVar();
     ImGui::EndChild();
@@ -358,7 +358,7 @@ static void mk8_hub_draw(float scale) {
         if (!(page==MENU_EXIT && mk8_quit_detail_back())) {
             if(page==MENU_SETTINGS && settings_page==MENU_ACCOUNT && account_return>=0) {
                 page=account_return; account_return=-1; focus_account=true;
-            } else if((page==MENU_NEXTENDO || page==MENU_SOCIAL) && nextendo_from_play) {
+            } else if((page==MENU_RUSTENDO || page==MENU_SOCIAL) && rustendo_from_play) {
                 open_home_page(MENU_PLAY); focus_play=true;
             } else set_open(false);
         }

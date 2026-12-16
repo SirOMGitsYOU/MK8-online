@@ -244,24 +244,24 @@ pub fn launch_mod_probe(
     local: &Path,
     scratch: &Path,
     username: &str,
-    nextendo_crash: bool,
+    rustendo_crash: bool,
 ) -> Result<Child> {
     spawn_game(
         install,
         local,
         None,
         username,
-        nextendo_crash,
+        rustendo_crash,
         Some(scratch),
     )
 }
 
-pub const NEXTENDO_GAME_KEY: &str =
+pub const RUSTENDO_GAME_KEY: &str =
     "770551f13152f3d55370de6c039d3859cff0d39882f27c6c9fc6cfdb327d74b8";
 
-pub fn nextendo_test_configured() -> bool {
-    std::env::var("MK8_NEXTENDO_TEST").as_deref() == Ok("1")
-        && ["RECOMP_NEXTENDO_TLS_PIN", "RECOMP_NEXTENDO_ZNC_TLS_PIN"]
+pub fn rustendo_test_configured() -> bool {
+    std::env::var("MK8_RUSTENDO_TEST").as_deref() == Ok("1")
+        && ["RECOMP_NEXTENDO_TLS_PIN", "RECOMP_RUSTENDO_ZNC_TLS_PIN"]
             .iter()
             .all(|key| {
                 std::env::var(key)
@@ -269,30 +269,30 @@ pub fn nextendo_test_configured() -> bool {
             })
 }
 
-pub fn nextendo_trusted(local: &Path) -> bool {
-    nextendo_test_configured()
-        || mk8_manifest::load::<String>(&local.join("nextendo-trust.json")).as_deref()
-            == Ok(NEXTENDO_GAME_KEY)
+pub fn rustendo_trusted(local: &Path) -> bool {
+    rustendo_test_configured()
+        || mk8_manifest::load::<String>(&local.join("rustendo-trust.json")).as_deref()
+            == Ok(RUSTENDO_GAME_KEY)
 }
 
-pub fn trust_nextendo(local: &Path, key: &str) -> Result<()> {
-    if key != NEXTENDO_GAME_KEY {
-        return Err("Chave de servidor Nextendo desconhecida.".into());
+pub fn trust_rustendo(local: &Path, key: &str) -> Result<()> {
+    if key != RUSTENDO_GAME_KEY {
+        return Err("Chave de servidor Rustendo desconhecida.".into());
     }
-    mk8_manifest::save(&local.join("nextendo-trust.json"), &key)
+    mk8_manifest::save(&local.join("rustendo-trust.json"), &key)
 }
 
-pub fn launch_nextendo(
+pub fn launch_rustendo(
     install: &Installation,
     local: &Path,
     username: &str,
     candidate: bool,
 ) -> Result<Child> {
-    if !nextendo_trusted(local) {
-        return Err("Confirme a chave do servidor Nextendo no launcher.".into());
+    if !rustendo_trusted(local) {
+        return Err("Confirme a chave do servidor Rustendo no launcher.".into());
     }
-    if !install.nextendo_supported && !nextendo_test_configured() {
-        return Err("Atualize a build do jogo para usar o Nextendo.".into());
+    if !install.rustendo_supported && !rustendo_test_configured() {
+        return Err("Atualize a build do jogo para usar o Rustendo.".into());
     }
     if candidate {
         validate_candidate(install, local)?;
@@ -364,24 +364,24 @@ fn spawn_game(
     local: &Path,
     network: Option<(String, u8)>,
     username: &str,
-    nextendo: bool,
+    rustendo: bool,
     probe: Option<&Path>,
 ) -> Result<Child> {
     let mii_directory = mii_resources::launch_directory(local)?;
-    let native_head = mii_native::launch_directory(local, network.is_some() || nextendo)?;
+    let native_head = mii_native::launch_directory(local, network.is_some() || rustendo)?;
     if native_head.is_some() && mii_directory.is_some() {
         return Err("Desative os recursos MiiModel antes de usar a cabeça convertida.".into());
     }
     mii::read(local)?;
     let dlc_root = dlc::launch_root(local, install)?;
-    let pack = if nextendo {
+    let pack = if rustendo {
         None
     } else {
         ctgp::launch_overlay(local, install)?
     };
     // Online, the added cups stay off: each machine would decide alone which races are a CTGP cup's (the game sends
     // course IDs, which the added cups borrow), so all play the game's cups and courses with the pack's files.
-    let cups = if nextendo {
+    let cups = if rustendo {
         String::new()
     } else {
         match network {
@@ -406,27 +406,27 @@ fn spawn_game(
     }
     let log = fs::File::create(writable.join("game.log")).map_err(|e| e.to_string())?;
     let mut cmd = Command::new(&install.executable.path);
-    let nextendo = nextendo && probe.is_none();
-    cmd.env_remove("MK8_NEXTENDO_COMMUNITY");
-    cmd.env("MK8_NEXTENDO_TEST", if nextendo { "1" } else { "0" });
-    if nextendo {
-        cmd.arg("--nextendo-login-play").env_remove("MK8_AUTO_LAN");
-        if !nextendo_test_configured() {
+    let rustendo = rustendo && probe.is_none();
+    cmd.env_remove("MK8_RUSTENDO_COMMUNITY");
+    cmd.env("MK8_RUSTENDO_TEST", if rustendo { "1" } else { "0" });
+    if rustendo {
+        cmd.arg("--rustendo-login-play").env_remove("MK8_AUTO_LAN");
+        if !rustendo_test_configured() {
             use std::net::ToSocketAddrs;
             for (key, host) in [
-                ("RECOMP_NEXTENDO_SERVER", "nex.nextendo.network"),
-                ("RECOMP_NEXTENDO_NAT", "nat.nextendo.network"),
+                ("RECOMP_NEXTENDO_SERVER", "nex.rustendo.network"),
+                ("RECOMP_NEXTENDO_NAT", "nat.rustendo.network"),
             ] {
                 let ip = (host, 443)
                     .to_socket_addrs()
-                    .map_err(|e| format!("Nextendo DNS ({host}): {e}"))?
+                    .map_err(|e| format!("Rustendo DNS ({host}): {e}"))?
                     .find(|addr| addr.is_ipv4())
-                    .ok_or_else(|| format!("Nextendo DNS ({host}): IPv4 indisponível."))?;
+                    .ok_or_else(|| format!("Rustendo DNS ({host}): IPv4 indisponível."))?;
                 cmd.env(key, ip.ip().to_string());
             }
             for key in [
                 "RECOMP_NEXTENDO_API",
-                "RECOMP_NEXTENDO_ZNC_TLS_PIN",
+                "RECOMP_RUSTENDO_ZNC_TLS_PIN",
                 "RECOMP_NET_HOSTS",
                 "RECOMP_NET_BACKEND",
                 "RECOMP_NET_NO_PROBE",
@@ -436,8 +436,8 @@ fn spawn_game(
             ] {
                 cmd.env_remove(key);
             }
-            cmd.env("MK8_NEXTENDO_COMMUNITY", "1")
-                .env("RECOMP_NEXTENDO_TLS_PIN", NEXTENDO_GAME_KEY);
+            cmd.env("MK8_RUSTENDO_COMMUNITY", "1")
+                .env("RECOMP_NEXTENDO_TLS_PIN", RUSTENDO_GAME_KEY);
         }
     }
     // The runtime uses LARECOMP_DATA_ROOT as cwd; keep saves out of versioned builds.
@@ -512,7 +512,7 @@ fn spawn_game(
     if let Some(scratch) = probe {
         for (name, _) in std::env::vars_os() {
             if name.to_str().is_some_and(|name| {
-                ["LARECOMP_", "RECOMP_", "MK8_AUTO_", "MK8_NEXTENDO_"]
+                ["LARECOMP_", "RECOMP_", "MK8_AUTO_", "MK8_RUSTENDO_"]
                     .iter()
                     .any(|prefix| name.starts_with(prefix))
             }) && !matches!(
@@ -522,7 +522,7 @@ fn spawn_game(
                         | "LARECOMP_DATA_ROOT"
                         | "LARECOMP_SAVE_DIR"
                         | "RECOMP_USER_NAME"
-                        | "MK8_NEXTENDO_TEST"
+                        | "MK8_RUSTENDO_TEST"
                 )
             ) {
                 cmd.env_remove(name);
@@ -626,12 +626,12 @@ mod tests {
             dlc_supported: false,
             pack_supported: false,
             cups_supported: false,
-            nextendo_supported: false,
+            rustendo_supported: false,
             temporal_upscaling_supported: false,
             romfs_long_paths_supported: false,
-            nextendo_session_supported: false,
-            nextendo_launcher_supported: false,
-            nextendo_romfs_mods_supported: false,
+            rustendo_session_supported: false,
+            rustendo_launcher_supported: false,
+            rustendo_romfs_mods_supported: false,
             live_settings_supported: false,
             menu_themes_supported: false,
             menu_light_themes_supported: false,

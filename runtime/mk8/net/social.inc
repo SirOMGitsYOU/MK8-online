@@ -1,7 +1,7 @@
 // Included in the verified nextendo.c build copy to keep OAuth secrets private.
 #include "mk8_social.h"
 #include "mbedtls/base64.h"
-#include "../ui/menu_nextendo.h"
+#include "../ui/menu_rustendo.h"
 
 static pthread_mutex_t social_lock = PTHREAD_MUTEX_INITIALIZER;
 static Mk8Social social;
@@ -100,7 +100,7 @@ static bool social_listings(Json *root, Mk8Social *out) {
     return true;
 }
 
-static Json *nextendo_account_get(const char *path, unsigned session, int *status) {
+static Json *rustendo_account_get(const char *path, unsigned session, int *status) {
     char token[sizeof S.access], url[512], headers[1400];
     pthread_mutex_lock(&lock);
     bool current=S.session==session && S.state==NX_SIGNED_IN;
@@ -113,7 +113,7 @@ static Json *nextendo_account_get(const char *path, unsigned session, int *statu
     pthread_mutex_unlock(&lock);
     if (!*token) { *status=401; return NULL; }
     snprintf(url,sizeof url,"%s%s",api_base(),path);
-    snprintf(headers,sizeof headers,"Authorization: Bearer %s\r\nAccept: application/json\r\nX-Nextendo-Client-Id: " CLIENT_ID "\r\n",token);
+    snprintf(headers,sizeof headers,"Authorization: Bearer %s\r\nAccept: application/json\r\nX-Rustendo-Client-Id: " CLIENT_ID "\r\n",token);
     HttpResponse response={0};
     *status=http_request("GET",url,headers,NULL,0,5000,&response);
     mbedtls_platform_zeroize(token,sizeof token);
@@ -135,19 +135,19 @@ static void print_json_text(const char *text) {
     putchar('"');
 }
 
-void mk8_nextendo_launcher_snapshot(void) {
+void mk8_rustendo_launcher_snapshot(void) {
     pthread_mutex_lock(&lock);
     unsigned session = S.session;
     pthread_mutex_unlock(&lock);
     int status;
     pthread_mutex_lock(&net_lock);
-    Json *profile = nextendo_account_get("/api/me", session, &status);
+    Json *profile = rustendo_account_get("/api/me", session, &status);
     Mk8Social *rooms = calloc(1, sizeof *rooms);
-    Json *listings = rooms && profile ? nextendo_account_get("/api/status/live", session, &status) : NULL;
+    Json *listings = rooms && profile ? rustendo_account_get("/api/status/live", session, &status) : NULL;
     bool available = rooms && social_listings(listings, rooms);
     pthread_mutex_unlock(&net_lock);
 
-    printf("MK8 Nextendo snapshot {\"signed_in\":%s,\"username\":", nextendo_signed_in() ? "true" : "false");
+    printf("MK8 Rustendo snapshot {\"signed_in\":%s,\"username\":", nextendo_signed_in() ? "true" : "false");
     const char *name = json_str(json_get(json_get(profile, "account"), "username"),
                                 json_str(json_get(profile, "username"), ""));
     print_json_text(strlen(name) < 128 ? name : "");
@@ -180,7 +180,7 @@ static bool read_friends(unsigned session, Mk8Social *out, int *status) {
     time_t now=time(NULL);
     if (!friend_attempt || session!=friend_session || now<friend_attempt || now-friend_attempt>=5) {
         memset(&friend_cache,0,sizeof friend_cache);
-        Json *root=nextendo_account_get("/api/friends?images=0",session,&friend_status);
+        Json *root=rustendo_account_get("/api/friends?images=0",session,&friend_status);
         friend_cache.friends_ok=social_friends(root,&friend_cache);
         json_free(root);
         friend_session=session;
@@ -216,13 +216,13 @@ bool mk8_read_native_friends(Mk8Social *out) {
 static char account_country[4];
 static unsigned country_session;
 
-void mk8_nextendo_load_country(void) {
+void mk8_rustendo_load_country(void) {
     pthread_mutex_lock(&lock);
     unsigned session = S.session;
     pthread_mutex_unlock(&lock);
     int status;
     pthread_mutex_lock(&net_lock);
-    Json *root = nextendo_account_get("/api/me", session, &status);
+    Json *root = rustendo_account_get("/api/me", session, &status);
     pthread_mutex_unlock(&net_lock);
     const char *code = json_str(json_get(json_get(root, "account"), "country"), "");
     bool valid = strlen(code) == 2 && code[0] >= 'A' && code[0] <= 'Z' && code[1] >= 'A' && code[1] <= 'Z';
@@ -237,7 +237,7 @@ void mk8_nextendo_load_country(void) {
     json_free(root);
 }
 
-void mk8_nextendo_country(char out[4]) {
+void mk8_rustendo_country(char out[4]) {
     pthread_mutex_lock(&lock);
     if (S.state == NX_SIGNED_IN && S.session == country_session) memcpy(out, account_country, 4);
     else memset(out, 0, 4);
@@ -252,11 +252,11 @@ static void *social_worker(void *arg) {
         int status=0;
         next->friends_ok=read_friends(session,next,&status);
         if (!next->friends_ok) { next->count=0; social_error(next->friends_error,sizeof next->friends_error,status); }
-        Json *root=nextendo_account_get("/api/my-lobby",session,&status);
+        Json *root=rustendo_account_get("/api/my-lobby",session,&status);
         next->lobby_ok=social_lobby(root,next);
         if (!next->lobby_ok) social_error(next->lobby_error,sizeof next->lobby_error,status);
         json_free(root);
-        root=nextendo_account_get("/api/status/live",session,&status);
+        root=rustendo_account_get("/api/status/live",session,&status);
         next->listings_ok=social_listings(root,next);
         if (!next->listings_ok) {
             next->lobby_count=0; next->online_players=0;
@@ -288,7 +288,7 @@ void mk8_social_snapshot(Mk8Social *out) {
 }
 
 void mk8_social_refresh(void) {
-    if (!mk8_nextendo_enabled()) return;
+    if (!mk8_rustendo_enabled()) return;
     pthread_mutex_lock(&lock);
     pthread_mutex_lock(&social_lock);
     if (S.state==NX_SIGNED_IN && !social_running && time(NULL)-social_attempt>=30) {

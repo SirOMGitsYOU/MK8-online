@@ -47,7 +47,7 @@ class MultiplayerDesignTests(unittest.TestCase):
         for endpoint in ('steam/host', 'steam/join', 'steam/dismiss', 'steam/invite', 'session/stop', 'session/steam-overlay-invite'):
             self.page.route('**/api/'+endpoint, self.action)
         self.page.goto(self.url+'/#session')
-        # Online opens on Nextendo; the Steam service lists the intercepted friends.
+        # Online opens on Rustendo; the Steam service lists the intercepted friends.
         self.page.locator('#online-steam').click()
         self.page.locator('#steam-invite-friends summary').click()
         expect(self.page.locator('#steam-friends li')).to_have_count(4, timeout=15000)

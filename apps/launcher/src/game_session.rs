@@ -23,13 +23,13 @@ pub struct Request {
     #[serde(default)]
     pub two_player_guest: bool,
     #[serde(default)]
-    pub nextendo: bool,
+    pub rustendo: bool,
     #[serde(default)]
-    pub nextendo_romfs_mods: bool,
+    pub rustendo_romfs_mods: bool,
     #[serde(default)]
     pub skip_romfs_mods: bool,
     #[serde(default)]
-    pub nextendo_session: Option<String>,
+    pub rustendo_session: Option<String>,
 }
 
 #[cfg(windows)]
@@ -121,7 +121,7 @@ pub fn run() -> Result<i32> {
     let request: Request = supervisor::read_request()?;
     #[cfg(target_os = "linux")]
     if let Some(shortcut) = &request.steam_shortcut {
-        shortcut.configure_game(request.network.is_none() && !request.nextendo);
+        shortcut.configure_game(request.network.is_none() && !request.rustendo);
     }
     let _guards = acquire_game(&request.root, &request.local)
         .map_err(|e| format!("acquire game locks: {e}"))?;
@@ -165,7 +165,7 @@ pub fn run() -> Result<i32> {
     std::env::set_var("MK8_UI_LANGUAGE", &overlay_language);
     std::env::set_var("MK8_SETTINGS_LANGUAGE", overlay_language);
     std::env::remove_var("MK8_SETTINGS_ROMFS");
-    if !request.nextendo && wrench_layout {
+    if !request.rustendo && wrench_layout {
         if let Some(pack) = mk8_installer::ctgp::launch_overlay(&request.local, &request.install)
             .map_err(|e| format!("locate CTGP overlay: {e}"))?
         {
@@ -207,16 +207,16 @@ pub fn run() -> Result<i32> {
     } else {
         mk8_installer::launch
     };
-    if request.nextendo && (request.network.is_some() || request.auto_lan.is_some()) {
-        return Err("validate game mode: Nextendo não pode usar uma sala LAN/Steam.".into());
+    if request.rustendo && (request.network.is_some() || request.auto_lan.is_some()) {
+        return Err("validate game mode: Rustendo não pode usar uma sala LAN/Steam.".into());
     }
-    std::env::remove_var("MK8_NEXTENDO_CREDENTIAL");
-    std::env::remove_var("MK8_NEXTENDO_ROMFS_MODS");
-    if request.nextendo && request.nextendo_romfs_mods {
-        if !request.install.nextendo_romfs_mods_supported {
-            return Err("Atualize a build do jogo para usar mods no Nextendo.".into());
+    std::env::remove_var("MK8_RUSTENDO_CREDENTIAL");
+    std::env::remove_var("MK8_RUSTENDO_ROMFS_MODS");
+    if request.rustendo && request.rustendo_romfs_mods {
+        if !request.install.rustendo_romfs_mods_supported {
+            return Err("Atualize a build do jogo para usar mods no Rustendo.".into());
         }
-        std::env::set_var("MK8_NEXTENDO_ROMFS_MODS", "1");
+        std::env::set_var("MK8_RUSTENDO_ROMFS_MODS", "1");
     }
     if request.skip_romfs_mods {
         // The runtime supports an explicit RomFS folder in place of the managed mods.
@@ -240,26 +240,26 @@ pub fn run() -> Result<i32> {
         }
         std::env::set_var("RECOMP_MOD_DIR", empty);
     }
-    let mut game = if request.nextendo {
-        if let Some(name) = request.nextendo_session.as_ref() {
-            std::env::set_var("MK8_NEXTENDO_SESSION", name);
-            if !mk8_installer::nextendo_test_configured() {
+    let mut game = if request.rustendo {
+        if let Some(name) = request.rustendo_session.as_ref() {
+            std::env::set_var("MK8_RUSTENDO_SESSION", name);
+            if !mk8_installer::rustendo_test_configured() {
                 std::env::set_var(
-                    "MK8_NEXTENDO_CREDENTIAL",
-                    crate::nextendo_session::credential_target(&request.local),
+                    "MK8_RUSTENDO_CREDENTIAL",
+                    crate::rustendo_session::credential_target(&request.local),
                 );
             }
         } else {
-            std::env::remove_var("MK8_NEXTENDO_SESSION");
+            std::env::remove_var("MK8_RUSTENDO_SESSION");
         }
-        mk8_installer::launch_nextendo(
+        mk8_installer::launch_rustendo(
             &request.install,
             &request.local,
             &request.username,
             request.candidate,
         )
     } else {
-        std::env::remove_var("MK8_NEXTENDO_SESSION");
+        std::env::remove_var("MK8_RUSTENDO_SESSION");
         launch(
             &request.install,
             &request.local,
@@ -382,9 +382,9 @@ fn steam_needs_x11(steam: bool, set: impl Fn(&str) -> bool) -> bool {
     steam && set("WAYLAND_DISPLAY") && set("DISPLAY") && !set("SDL_VIDEODRIVER")
 }
 
-/// What to do when Nextendo refused online play for the account; the reason is the one the
+/// What to do when Rustendo refused online play for the account; the reason is the one the
 /// runtime logs (`[nextendo] online status: refused: <reason>`, runtime net/nextendo.c).
-pub fn nextendo_refusal_code(log: &str) -> Option<&str> {
+pub fn rustendo_refusal_code(log: &str) -> Option<&str> {
     let status = log
         .lines()
         .rev()
@@ -400,7 +400,7 @@ pub fn nextendo_refusal_code(log: &str) -> Option<&str> {
     .then_some(code)
 }
 
-pub fn nextendo_startup_timeout(log: &str) -> bool {
+pub fn rustendo_startup_timeout(log: &str) -> bool {
     log.lines()
         .any(|line| line == "OAuth accepted; NEX token unavailable.")
         && log.lines().any(|line| {
@@ -410,40 +410,40 @@ pub fn nextendo_startup_timeout(log: &str) -> bool {
         })
 }
 
-pub fn nextendo_message(reason: &str, language: &str) -> String {
+pub fn rustendo_message(reason: &str, language: &str) -> String {
     let pick = |pt, en, es| crate::language::pick(language, pt, en, es);
     match reason {
-        "discord_unlinked" => pick(
-            "Vincule o Discord em Online → Nextendo → Gerenciar conta e tente novamente.",
-            "Link Discord under Online → Nextendo → Manage account, then try again.",
-            "Vincula Discord en En línea → Nextendo → Gestionar cuenta y vuelve a intentarlo.",
+        "suspended" => pick(
+            "O Rustendo recusou o jogo online: a conta está suspensa. Veja Online → Rustendo → Gerenciar conta.",
+            "Rustendo refused online play: the account is suspended. See Online → Rustendo → Manage account.",
+            "Rustendo rechazó el juego en línea: la cuenta está suspendida. Mira En línea → Rustendo → Gestionar cuenta.",
         ),
         "unverified" => pick(
-            "O Nextendo recusou o jogo online desta conta: confirme o e-mail pela mensagem do Nextendo ou em nextendo.network.",
-            "Nextendo refused online play for this account: verify its e-mail address (Nextendo's message or nextendo.network).",
-            "Nextendo rechazó el juego en línea de esta cuenta: verifica el correo electrónico (mensaje de Nextendo o nextendo.network).",
+            "O Rustendo recusou o jogo online desta conta: confirme o e-mail pela mensagem do Rustendo ou em rustendo.network.",
+            "Rustendo refused online play for this account: verify its e-mail address (Rustendo's message or rustendo.network).",
+            "Rustendo rechazó el juego en línea de esta cuenta: verifica el correo electrónico (mensaje de Rustendo o rustendo.network).",
         ),
         "elsewhere" => pick(
-            "O Nextendo recusou o jogo online desta conta: ela está jogando em outro dispositivo agora.",
-            "Nextendo refused online play for this account: it is playing on another device right now.",
-            "Nextendo rechazó el juego en línea de esta cuenta: está jugando en otro dispositivo ahora.",
+            "O Rustendo recusou o jogo online desta conta: ela está jogando em outro dispositivo agora.",
+            "Rustendo refused online play for this account: it is playing on another device right now.",
+            "Rustendo rechazó el juego en línea de esta cuenta: está jugando en otro dispositivo ahora.",
         ),
         "disabled" => pick(
-            "O Nextendo recusou o jogo online: a conta está desativada.",
-            "Nextendo refused online play: the account is disabled.",
-            "Nextendo rechazó el juego en línea: la cuenta está desactivada.",
+            "O Rustendo recusou o jogo online: a conta está desativada.",
+            "Rustendo refused online play: the account is disabled.",
+            "Rustendo rechazó el juego en línea: la cuenta está desactivada.",
         ),
         "unknown" => pick(
-            "O Nextendo não reconhece esta conta: entre novamente pelo navegador.",
-            "Nextendo does not know this account: sign in again through the browser.",
-            "Nextendo no reconoce esta cuenta: vuelve a iniciar sesión en el navegador.",
+            "O Rustendo não reconhece esta conta: entre novamente pelo navegador.",
+            "Rustendo does not know this account: sign in again through the browser.",
+            "Rustendo no reconoce esta cuenta: vuelve a iniciar sesión en el navegador.",
         ),
         "" => pick(
-            "O Nextendo recusou o jogo online desta conta.",
-            "Nextendo refused online play for this account.",
-            "Nextendo rechazó el juego en línea de esta cuenta.",
+            "O Rustendo recusou o jogo online desta conta.",
+            "Rustendo refused online play for this account.",
+            "Rustendo rechazó el juego en línea de esta cuenta.",
         ),
-        code => return format!("{} {code}", pick("O Nextendo recusou o acesso online:", "Nextendo refused online access:", "Nextendo rechazó el acceso en línea:")),
+        code => return format!("{} {code}", pick("O Rustendo recusou o acesso online:", "Rustendo refused online access:", "Rustendo rechazó el acceso en línea:")),
     }.to_owned()
 }
 
@@ -539,21 +539,21 @@ pub fn exit_reason(log: &str, code: Option<i32>, language: &str) -> Option<Strin
             )
         ));
     }
-    if nextendo_startup_timeout(log)
+    if rustendo_startup_timeout(log)
         && log.contains("[nextendo] game token: not requested (the sign-in refresh failed)")
     {
         return Some(pick(
-            "O Nextendo não respondeu a tempo ao renovar a sessão salva. Tente novamente ou inicie offline.",
-            "Nextendo did not respond in time to refresh the saved sign-in. Try again or start offline.",
-            "Nextendo no respondió a tiempo para renovar la sesión guardada. Inténtalo de nuevo o inicia sin conexión.",
+            "O Rustendo não respondeu a tempo ao renovar a sessão salva. Tente novamente ou inicie offline.",
+            "Rustendo did not respond in time to refresh the saved sign-in. Try again or start offline.",
+            "Rustendo no respondió a tiempo para renovar la sesión guardada. Inténtalo de nuevo o inicia sin conexión.",
         ).to_owned());
     }
-    // (runtime/mk8/net/nextendo_probe.c: signed in, but Nextendo gave no game token in time, #125)
+    // (runtime/mk8/net/rustendo_probe.c: signed in, but Rustendo gave no game token in time, #125)
     if log.contains("OAuth accepted; NEX token unavailable.") {
         return Some(pick(
-            "O Nextendo aceitou o login, mas não entregou o token do jogo a tempo. Confira a conexão e tente de novo; se continuar, o servidor do Nextendo pode estar indisponível.",
-            "Nextendo accepted the sign-in but did not hand over the game token in time. Check the connection and try again; if it keeps happening, the Nextendo server may be unavailable.",
-            "Nextendo aceptó el inicio de sesión, pero no entregó el token del juego a tiempo. Revisa la conexión e inténtalo de nuevo; si sigue pasando, el servidor de Nextendo puede no estar disponible.",
+            "O Rustendo aceitou o login, mas não entregou o token do jogo a tempo. Confira a conexão e tente de novo; se continuar, o servidor do Rustendo pode estar indisponível.",
+            "Rustendo accepted the sign-in but did not hand over the game token in time. Check the connection and try again; if it keeps happening, the Rustendo server may be unavailable.",
+            "Rustendo aceptó el inicio de sesión, pero no entregó el token del juego a tiempo. Revisa la conexión e inténtalo de nuevo; si sigue pasando, el servidor de Rustendo puede no estar disponible.",
         ).to_owned());
     }
     let reason = match code.map(|n| n as u32) {
@@ -586,7 +586,7 @@ pub fn exit_reason(log: &str, code: Option<i32>, language: &str) -> Option<Strin
 
 #[cfg(test)]
 mod tests {
-    use super::{exit_reason, nextendo_message, nextendo_refusal_code, nextendo_startup_timeout};
+    use super::{exit_reason, rustendo_message, rustendo_refusal_code, rustendo_startup_timeout};
 
     #[cfg(target_os = "linux")]
     #[test]
@@ -630,25 +630,25 @@ mod tests {
         let log = format!(
             "{refresh}\n[nextendo] game token: not requested (the sign-in refresh failed)\n{ended}"
         );
-        assert!(nextendo_startup_timeout(&log));
+        assert!(rustendo_startup_timeout(&log));
         assert!(exit_reason(&log, Some(2), "en")
             .unwrap()
             .contains("refresh the saved sign-in"));
-        assert!(nextendo_startup_timeout(&format!(
+        assert!(rustendo_startup_timeout(&format!(
             "[nextendo] game token: no answer 0\n{ended}"
         )));
-        assert!(!nextendo_startup_timeout(refresh));
-        assert!(!nextendo_startup_timeout(&format!(
+        assert!(!rustendo_startup_timeout(refresh));
+        assert!(!rustendo_startup_timeout(&format!(
             "[nextendo] refresh: server answered 401 (session ended)\n{ended}"
         )));
-        assert!(!nextendo_startup_timeout(&format!(
+        assert!(!rustendo_startup_timeout(&format!(
             "[nextendo] game token: server answered 403\n{ended}"
         )));
     }
 
     #[test]
     fn reports_the_last_fatal_or_windows_loader_status_without_guessing() {
-        let refusal = "[nextendo] online status: refused: discord_unlinked\n";
+        let refusal = "[nextendo] online status: refused: suspended\n";
         let log = format!(
             "{refusal}FATAL: older error\nFATAL: SDL_Vulkan_CreateSurface: VK_KHR_win32_surface\n"
         );
@@ -792,34 +792,34 @@ mod tests {
     }
 
     #[test]
-    fn explains_nextendo_refusal_from_the_game_log() {
-        let nextendo_refusal =
-            |log, lang| nextendo_refusal_code(log).map(|code| nextendo_message(code, lang));
+    fn explains_rustendo_refusal_from_the_game_log() {
+        let rustendo_refusal =
+            |log, lang| rustendo_refusal_code(log).map(|code| rustendo_message(code, lang));
         let log = "[nextendo] game token ok (87 chars, 86400s)\n\
-                   [nextendo] online status: refused: discord_unlinked\n\
+                   [nextendo] online status: refused: suspended\n\
                    BAAS adapter unavailable or online access refused.\n";
-        assert!(nextendo_refusal(log, "en")
+        assert!(rustendo_refusal(log, "en")
             .unwrap()
-            .contains("Online → Nextendo → Manage account"));
-        assert!(nextendo_refusal(log, "pt-BR")
+            .contains("Online → Rustendo → Manage account"));
+        assert!(rustendo_refusal(log, "pt-BR")
             .unwrap()
-            .contains("Online → Nextendo → Gerenciar conta"));
-        assert!(nextendo_refusal(log, "es")
+            .contains("Online → Rustendo → Gerenciar conta"));
+        assert!(rustendo_refusal(log, "es")
             .unwrap()
-            .contains("En línea → Nextendo → Gestionar cuenta"));
+            .contains("En línea → Rustendo → Gestionar cuenta"));
         let unverified = "[nextendo] online status: refused: unverified\n";
-        assert!(nextendo_refusal(unverified, "en")
+        assert!(rustendo_refusal(unverified, "en")
             .unwrap()
             .contains("e-mail"));
         let bare = "[nextendo] online status: refused\n";
         assert_eq!(
-            nextendo_refusal(bare, "en"),
-            Some("Nextendo refused online play for this account.".to_owned())
+            rustendo_refusal(bare, "en"),
+            Some("Rustendo refused online play for this account.".to_owned())
         );
         assert_eq!(
-            nextendo_refusal("[nextendo] online status: allowed\n", "en"),
+            rustendo_refusal("[nextendo] online status: allowed\n", "en"),
             None
         );
-        assert_eq!(nextendo_refusal("", "en"), None);
+        assert_eq!(rustendo_refusal("", "en"), None);
     }
 }

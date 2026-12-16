@@ -79,12 +79,12 @@ pub struct App {
     game_runtime_pid: Option<u32>,
     game_started: Option<SystemTime>,
     offline_play: bool,
-    nextendo_session: crate::nextendo_session::Session,
+    rustendo_session: crate::rustendo_session::Session,
     game_exit: Option<String>,
-    nextendo_log: Option<fs::File>,
-    nextendo_refusal: Option<String>,
-    nextendo_auto_mods: Option<bool>,
-    nextendo_fell_back: bool,
+    rustendo_log: Option<fs::File>,
+    rustendo_refusal: Option<String>,
+    rustendo_auto_mods: Option<bool>,
+    rustendo_fell_back: bool,
     username: String,
     browser_language: String,
     // The pending preparation's preference for a runtime update.
@@ -104,7 +104,7 @@ pub struct App {
     resources_state: &'static str,
     resources_detail: String,
     mii_download: crate::mii_download::Download,
-    nextendo_ping: crate::nextendo_ping::Ping,
+    rustendo_ping: crate::rustendo_ping::Ping,
     mod_import: setup::Setup,
     mod_diagnosis: Option<mod_diagnosis::Job>,
     mod_crash_notice: Option<mod_diagnosis::Notice>,
@@ -242,12 +242,12 @@ impl App {
             game_runtime_pid: None,
             game_started: None,
             offline_play: false,
-            nextendo_session: Default::default(),
+            rustendo_session: Default::default(),
             game_exit: None,
-            nextendo_log: None,
-            nextendo_refusal: None,
-            nextendo_auto_mods: None,
-            nextendo_fell_back: false,
+            rustendo_log: None,
+            rustendo_refusal: None,
+            rustendo_auto_mods: None,
+            rustendo_fell_back: false,
             username,
             browser_language: String::new(),
             prepare_after_setup: None,
@@ -265,7 +265,7 @@ impl App {
             resources_state: "idle",
             resources_detail: String::new(),
             mii_download: Default::default(),
-            nextendo_ping: Default::default(),
+            rustendo_ping: Default::default(),
             mod_import: Default::default(),
             mod_diagnosis: None,
             mod_crash_notice: None,
@@ -614,24 +614,24 @@ impl App {
         &mut self,
         online: bool,
         play: Option<PendingPlay>,
-        nextendo: bool,
-        nextendo_romfs_mods: bool,
+        rustendo: bool,
+        rustendo_romfs_mods: bool,
         skip_romfs_mods: bool,
     ) -> Result<u32> {
         if self.mod_diagnosis.is_some() {
             return Err("Aguarde o diagnóstico de mods RomFS.".into());
         }
-        if (online || nextendo) && mk8_installer::ctgp::enabled(&self.local)? {
+        if (online || rustendo) && mk8_installer::ctgp::enabled(&self.local)? {
             return Err(
                 "O CTGP Deluxe funciona offline. Desative-o antes de entrar em uma sala.".into(),
             );
         }
         let pilot = self.mii_name()?;
-        if nextendo && (!mk8_installer::nextendo_trusted(&self.local) || online || play.is_some()) {
-            return Err("Nextendo indisponível nesta sessão.".into());
+        if rustendo && (!mk8_installer::rustendo_trusted(&self.local) || online || play.is_some()) {
+            return Err("Rustendo indisponível nesta sessão.".into());
         }
-        if nextendo && self.nextendo_session.busy() {
-            return Err("Aguarde a consulta ao Nextendo.".into());
+        if rustendo && self.rustendo_session.busy() {
+            return Err("Aguarde a consulta ao Rustendo.".into());
         }
         self.dlc_import.poll();
         self.ctgp_import.poll();
@@ -687,21 +687,21 @@ impl App {
             browser_language: self.browser_language.clone(),
             auto_lan: play.and_then(PendingPlay::auto_lan).map(str::to_owned),
             two_player_guest: play.is_some_and(|p| p.two_player_guest),
-            nextendo,
-            nextendo_romfs_mods,
+            rustendo,
+            rustendo_romfs_mods,
             skip_romfs_mods,
-            nextendo_session: if nextendo {
-                self.nextendo_session.name(&self.local)?
+            rustendo_session: if rustendo {
+                self.rustendo_session.name(&self.local)?
             } else {
                 None
             },
         })?;
         let pid = child.id();
         self.game_exit = None;
-        self.nextendo_refusal = None;
-        self.nextendo_fell_back = false;
+        self.rustendo_refusal = None;
+        self.rustendo_fell_back = false;
         // Keep this session's log even if another launcher later rotates game.log.
-        self.nextendo_log = if nextendo {
+        self.rustendo_log = if rustendo {
             fs::File::open(self.local.join("game.log")).ok()
         } else {
             None
@@ -1024,18 +1024,18 @@ impl App {
             self.game = None;
             self.game_runtime_pid = None;
             let started = self.game_started.take();
-            let nextendo = self.nextendo_log.is_some();
+            let rustendo = self.rustendo_log.is_some();
             self.finish_game(exit);
             if let Some(started) = started.filter(|_| !exit.success() && self.game.is_none()) {
                 let mods = mod_diagnosis::crashed_since(&self.local, started);
                 if !mods.is_empty() {
-                    self.start_mod_diagnosis(mods, nextendo);
+                    self.start_mod_diagnosis(mods, rustendo);
                 }
             }
         }
     }
 
-    fn start_mod_diagnosis(&mut self, mods: Vec<String>, nextendo: bool) {
+    fn start_mod_diagnosis(&mut self, mods: Vec<String>, rustendo: bool) {
         let install = self.installation();
         let candidate = install.is_none();
         let Some(install) = install.or_else(|| self.candidate()) else {
@@ -1047,7 +1047,7 @@ impl App {
             install,
             candidate,
             username: self.username.clone(),
-            nextendo,
+            rustendo,
             mods,
         };
         match mod_diagnosis::Job::start(&self.root, &request) {
@@ -1066,42 +1066,42 @@ impl App {
     }
 
     fn finish_game(&mut self, exit: std::process::ExitStatus) -> String {
-        let automatic_mods = self.nextendo_auto_mods.take();
-        self.nextendo_fell_back = false;
+        let automatic_mods = self.rustendo_auto_mods.take();
+        self.rustendo_fell_back = false;
         if std::mem::take(&mut self.offline_play) {
             steam::take_events();
         }
         if self.steam_room.is_some() {
             self.clear_steam_session();
         }
-        let session_log = self.nextendo_log.take();
-        self.nextendo_refusal = None;
+        let session_log = self.rustendo_log.take();
+        self.rustendo_refusal = None;
         let mut shown = exit.to_string();
         let mut retry_offline = None;
         if !exit.success() {
-            let nextendo = session_log.is_some();
+            let rustendo = session_log.is_some();
             let log = match session_log {
                 Some(file) => Self::read_log_tail(file),
                 None => self.log_tail("game.log"),
             }
             .unwrap_or_default();
-            if nextendo
+            if rustendo
                 && exit.code() == Some(2)
-                && crate::game_session::nextendo_startup_timeout(&log)
+                && crate::game_session::rustendo_startup_timeout(&log)
             {
                 retry_offline = automatic_mods;
             }
             let language = crate::language::effective(&self.local);
             let detail =
                 crate::game_session::exit_reason(&log, exit.code(), &language).or_else(|| {
-                    if !nextendo {
+                    if !rustendo {
                         return None;
                     }
-                    let code = crate::game_session::nextendo_refusal_code(&log)?;
+                    let code = crate::game_session::rustendo_refusal_code(&log)?;
                     if exit.code() == Some(2) {
-                        self.nextendo_refusal = Some(code.to_owned());
+                        self.rustendo_refusal = Some(code.to_owned());
                     }
-                    Some(crate::game_session::nextendo_message(code, &language))
+                    Some(crate::game_session::rustendo_message(code, &language))
                 });
             if let Some(reason) = &detail {
                 shown = format!("{shown}. {reason}");
@@ -1120,7 +1120,7 @@ impl App {
             match self.start_game(false, None, false, false, skip_mods) {
                 Ok(_) => {
                     self.offline_play = true;
-                    self.nextendo_fell_back = true;
+                    self.rustendo_fell_back = true;
                 }
                 Err(error) => {
                     shown = format!("{shown} {error}");
@@ -1194,10 +1194,10 @@ impl App {
             .and_then(|v| v["version"].as_str().map(str::to_owned));
         let install = self.installation();
         let candidate = self.candidate();
-        let nextendo_supported = install
+        let rustendo_supported = install
             .as_ref()
             .or(candidate.as_ref())
-            .is_some_and(|game| game.nextendo_supported);
+            .is_some_and(|game| game.rustendo_supported);
         let runtime_upgrade = candidate.as_ref().is_some_and(|game| {
             if !game.native_menu_palettes {
                 return true;
@@ -1211,7 +1211,7 @@ impl App {
                 || !game.course_music_supported
                 || (!game.temporal_upscaling_supported
                     || !game.romfs_long_paths_supported
-                    || !game.nextendo_session_supported
+                    || !game.rustendo_session_supported
                     || !game.live_settings_supported)
                     && !load::<Value>(&self.root.join("prebuilt/host/manifest.json")).is_ok_and(
                         |host| {
@@ -1222,7 +1222,7 @@ impl App {
         });
         let candidate_stale = candidate_exists
             && (candidate_version.as_deref() != Some(update::CURRENT)
-                || !nextendo_supported
+                || !rustendo_supported
                 || candidate
                     .as_ref()
                     .is_some_and(|game| !game.direct_lan_guest_supported)
@@ -1276,18 +1276,18 @@ impl App {
             .or(candidate.as_ref())
             .is_some_and(|game| game.direct_lan_guest_supported));
         status["offline_play"] = json!(self.offline_play);
-        status["nextendo_fell_back"] = json!(self.nextendo_fell_back);
+        status["rustendo_fell_back"] = json!(self.rustendo_fell_back);
         status["gpu_check"] = json!(self.gpu_check.get().cloned().flatten());
-        status["nextendo_trusted"] = json!(mk8_installer::nextendo_trusted(&self.local));
-        status["nextendo_mod_choice_saved"] = json!(nextendo_mod_choice(&self.local).is_some());
-        status["nextendo_refusal_message"] = json!(self.nextendo_refusal.as_deref().map(|code| {
-            crate::game_session::nextendo_message(code, &crate::language::effective(&self.local))
+        status["rustendo_trusted"] = json!(mk8_installer::rustendo_trusted(&self.local));
+        status["rustendo_mod_choice_saved"] = json!(rustendo_mod_choice(&self.local).is_some());
+        status["rustendo_refusal_message"] = json!(self.rustendo_refusal.as_deref().map(|code| {
+            crate::game_session::rustendo_message(code, &crate::language::effective(&self.local))
         }));
         status["steam_join_after_mii"] =
             json!(!self.offline_play && self.steam_join_after_mii.is_some());
-        status["nextendo_supported"] =
-            json!(nextendo_supported || mk8_installer::nextendo_test_configured());
-        status["nextendo_game_key"] = json!(mk8_installer::NEXTENDO_GAME_KEY);
+        status["rustendo_supported"] =
+            json!(rustendo_supported || mk8_installer::rustendo_test_configured());
+        status["rustendo_game_key"] = json!(mk8_installer::RUSTENDO_GAME_KEY);
         status["mods_crash"] = json!(crate::romfs_mods::recovery_pending(&self.local));
         status["mod_diagnosing"] = json!(self.mod_diagnosis.is_some());
         status["mod_crash_notice"] = json!(self.mod_crash_notice);
@@ -1620,8 +1620,8 @@ impl App {
                 "text": crate::fsr::install::log_tail(&crate::fsr::data_dir(), 200),
             })),
             ("GET", "/api/status") => Ok(self.status()),
-            ("GET", "/api/nextendo/ping") => Ok(self.nextendo_ping.status()),
-            ("GET", "/api/nextendo/state") => {
+            ("GET", "/api/rustendo/ping") => Ok(self.rustendo_ping.status()),
+            ("GET", "/api/rustendo/state") => {
                 self.poll_game();
                 let install = self.installation().or_else(|| self.candidate());
                 let idle = self.game.is_none()
@@ -1629,17 +1629,17 @@ impl App {
                     && !self.imports_running()
                     && self.build.poll().state != "running";
                 Ok(self
-                    .nextendo_session
+                    .rustendo_session
                     .snapshot(install.as_ref(), &self.root, &self.local, idle))
             }
-            ("POST", "/api/nextendo/login" | "/api/nextendo/logout") => {
+            ("POST", "/api/rustendo/login" | "/api/rustendo/logout") => {
                 self.poll_game();
                 if self.game.is_some() {
-                    return Err("Feche o jogo para trocar a conta Nextendo.".into());
+                    return Err("Feche o jogo para trocar a conta Rustendo.".into());
                 }
-                if path == "/api/nextendo/logout" {
+                if path == "/api/rustendo/logout" {
                     let install = self.installation().or_else(|| self.candidate());
-                    self.nextendo_session
+                    self.rustendo_session
                         .sign_out(install.as_ref(), &self.root, &self.local)?;
                     return Ok(json!({}));
                 }
@@ -1649,8 +1649,8 @@ impl App {
                 let install = self
                     .installation()
                     .or_else(|| self.candidate())
-                    .ok_or("Prepare o jogo para entrar no Nextendo.")?;
-                self.nextendo_session
+                    .ok_or("Prepare o jogo para entrar no Rustendo.")?;
+                self.rustendo_session
                     .start(&install, &self.root, &self.local, true)?;
                 Ok(json!({}))
             }
@@ -2233,9 +2233,9 @@ impl App {
                 }
                 Ok(json!({"message":"Sessão encerrada."}))
             }
-            ("POST", "/api/nextendo/trust") => {
+            ("POST", "/api/rustendo/trust") => {
                 let value: Value = serde_json::from_str(body).map_err(|e| e.to_string())?;
-                mk8_installer::trust_nextendo(&self.local, value["key"].as_str().unwrap_or(""))?;
+                mk8_installer::trust_rustendo(&self.local, value["key"].as_str().unwrap_or(""))?;
                 Ok(json!({}))
             }
             ("GET", "/api/mods") => Ok(json!(
@@ -2290,8 +2290,8 @@ impl App {
                     romfs_mods::list(&self.local).map_err(|error| error.to_string())?
                 ))
             }
-            ("POST", "/api/nextendo/mods/reset") => {
-                save(&self.local.join("nextendo-romfs-mods.json"), &None::<bool>)?;
+            ("POST", "/api/rustendo/mods/reset") => {
+                save(&self.local.join("rustendo-romfs-mods.json"), &None::<bool>)?;
                 Ok(json!({}))
             }
             ("POST", "/api/launcher-color") => {
@@ -2334,54 +2334,54 @@ impl App {
                 if offline && self.session_busy() {
                     return Err("Feche o jogo e encerre a sala antes de jogar offline.".into());
                 }
-                let (online, nextendo) = match startup {
+                let (online, rustendo) = match startup {
                     Some("auto" | "offline") if offline => (false, false),
                     Some("auto") => {
-                        let supports_nextendo = self
+                        let supports_rustendo = self
                             .installation()
                             .or_else(|| self.candidate())
-                            .is_some_and(|game| game.nextendo_supported);
+                            .is_some_and(|game| game.rustendo_supported);
                         (
                             false,
-                            (supports_nextendo || mk8_installer::nextendo_test_configured())
-                                && mk8_installer::nextendo_trusted(&self.local),
+                            (supports_rustendo || mk8_installer::rustendo_test_configured())
+                                && mk8_installer::rustendo_trusted(&self.local),
                         )
                     }
                     None => (
                         value["online"].as_bool().unwrap_or(false),
-                        value["nextendo"].as_bool().unwrap_or(false),
+                        value["rustendo"].as_bool().unwrap_or(false),
                     ),
                     Some(_) => return Err("Modo de início inválido.".into()),
                 };
-                let mut nextendo_romfs_mods = false;
-                if nextendo && startup == Some("auto") {
+                let mut rustendo_romfs_mods = false;
+                if rustendo && startup == Some("auto") {
                     let supported = self
                         .installation()
                         .or_else(|| self.candidate())
-                        .is_some_and(|game| game.nextendo_romfs_mods_supported);
+                        .is_some_and(|game| game.rustendo_romfs_mods_supported);
                     let requested = value["load_romfs_mods"].as_bool();
-                    let saved = nextendo_mod_choice(&self.local).filter(|load| !load || supported);
+                    let saved = rustendo_mod_choice(&self.local).filter(|load| !load || supported);
                     if let Some(load) = requested.or(saved) {
                         if load && !supported {
                             return Err(
-                                "Atualize a build do jogo para usar mods no Nextendo.".into()
+                                "Atualize a build do jogo para usar mods no Rustendo.".into()
                             );
                         }
                         if requested.is_some() && value["remember_mods"] == true {
-                            save(&self.local.join("nextendo-romfs-mods.json"), &requested)?;
+                            save(&self.local.join("rustendo-romfs-mods.json"), &requested)?;
                         }
-                        nextendo_romfs_mods = load;
+                        rustendo_romfs_mods = load;
                     } else if crate::romfs_mods::any_enabled(&self.local) {
                         return Ok(
-                            json!({"nextendo_mod_prompt": true, "can_load_mods": supported}),
+                            json!({"rustendo_mod_prompt": true, "can_load_mods": supported}),
                         );
                     }
                 }
                 let dlc = self.dlc_active()?;
-                self.start_game(online, None, nextendo, nextendo_romfs_mods, false)?;
+                self.start_game(online, None, rustendo, rustendo_romfs_mods, false)?;
                 self.offline_play = offline || ctgp;
-                self.nextendo_auto_mods =
-                    (nextendo && startup == Some("auto")).then_some(nextendo_romfs_mods);
+                self.rustendo_auto_mods =
+                    (rustendo && startup == Some("auto")).then_some(rustendo_romfs_mods);
                 if startup == Some("auto") && !offline {
                     self.steam_retry = Some(Instant::now());
                     if steam::connect_existing(&self.local) {
@@ -2446,7 +2446,7 @@ impl App {
                 .map_err(|e| e.to_string())?;
                 Ok(json!({"message":"Pasta aberta."}))
             }
-            ("POST", "/api/support/github" | "/api/nextendo/account" | "/api/community/link") => {
+            ("POST", "/api/support/github" | "/api/rustendo/account" | "/api/community/link") => {
                 if self.window.is_none() {
                     return Err("Na prévia web, use o link diretamente.".into());
                 }
@@ -2461,11 +2461,11 @@ impl App {
                         return Err("Link da comunidade inválido.".into());
                     }
                     tauri::Url::parse(link).map_err(|e| e.to_string())?
-                } else if path == "/api/nextendo/account" {
+                } else if path == "/api/rustendo/account" {
                     tauri::Url::parse(if value["register"] == true {
-                        "https://nextendo.network/register"
+                        "https://rustendo.network/register"
                     } else {
-                        "https://nextendo.network/account"
+                        "https://rustendo.network/settings"
                     })
                     .map_err(|e| e.to_string())?
                 } else if value["list"] == true {
@@ -2692,8 +2692,8 @@ fn valid_launcher_color(color: &str) -> bool {
     matches!(color, "classic" | "blue" | "light" | "dark")
 }
 
-fn nextendo_mod_choice(local: &Path) -> Option<bool> {
-    load(&local.join("nextendo-romfs-mods.json")).unwrap_or(None)
+fn rustendo_mod_choice(local: &Path) -> Option<bool> {
+    load(&local.join("rustendo-romfs-mods.json")).unwrap_or(None)
 }
 
 fn launcher_color(local: &Path) -> String {
@@ -2857,8 +2857,8 @@ pub fn serve(mut app: App, server: Server, authority: String, url: String, token
         }
         if method == Method::Get {
             let asset: Option<(&[u8], &str)> = match path.as_str() {
-                "/service-icons/nextendo.png" => Some((
-                    include_bytes!("../web/service-icons/nextendo.png"),
+                "/service-icons/rustendo.png" => Some((
+                    include_bytes!("../web/service-icons/rustendo.png"),
                     "image/png",
                 )),
                 "/service-icons/steam.svg" => Some((
@@ -3345,25 +3345,25 @@ mod tests {
     }
     #[cfg(windows)]
     #[test]
-    fn nextendo_exit_reports_only_the_current_login_refusal() {
-        let root = std::env::temp_dir().join(format!("mk8-nextendo-exit-{}", std::process::id()));
+    fn rustendo_exit_reports_only_the_current_login_refusal() {
+        let root = std::env::temp_dir().join(format!("mk8-rustendo-exit-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
         let mut app = App::new(root.clone(), root.clone(), Config::default(), None);
         let path = root.join("game.log");
-        let denied = "[nextendo] online status: refused: discord_unlinked\r\n";
-        for (nextendo, exit, log, expected) in [
-            (true, "2", denied, Some("discord_unlinked")),
+        let denied = "[nextendo] online status: refused: suspended\r\n";
+        for (rustendo, exit, log, expected) in [
+            (true, "2", denied, Some("suspended")),
             (true, "2", "[nextendo] online status: refused: maintenance\n", Some("maintenance")),
-            (true, "2", "[nextendo] online status: refused: discord_unlinked\n[nextendo] online status: ok\n", None),
+            (true, "2", "[nextendo] online status: refused: suspended\n[nextendo] online status: ok\n", None),
             (true, "2", "BAAS adapter unavailable or online access refused.\n", None),
-            (true, "2", "[nextendo] online status: refused: discord_unlinked\nFATAL: runtime failed\n", None),
+            (true, "2", "[nextendo] online status: refused: suspended\nFATAL: runtime failed\n", None),
             (true, "2", "[nextendo] online status: refused: invalid text", None),
             (true, "1", denied, None),
             (false, "2", denied, None),
         ] {
             fs::write(&path, log).unwrap();
-            app.nextendo_log = nextendo.then(|| fs::File::open(&path).unwrap());
-            if nextendo {
+            app.rustendo_log = rustendo.then(|| fs::File::open(&path).unwrap());
+            if rustendo {
                 // Another launcher can rotate the file after this game releases its lock.
                 mk8_installer::rotate_game_log(&root).unwrap();
                 fs::write(&path, "[nextendo] online status: refused: unrelated\n").unwrap();
@@ -3373,8 +3373,8 @@ mod tests {
             child.wait().unwrap();
             app.game = Some(child);
             app.poll_game();
-            assert_eq!(app.nextendo_refusal.as_deref(), expected);
-            assert!(app.nextendo_log.is_none());
+            assert_eq!(app.rustendo_refusal.as_deref(), expected);
+            assert!(app.rustendo_log.is_none());
         }
         fs::remove_dir_all(root).unwrap();
     }
@@ -3671,7 +3671,7 @@ mod tests {
         .unwrap();
         let mut candidate = json!({"schema":2, "identity":"fixture", "profile":"mk8d-smm2-experimental",
             "executable":{"path":"fixture.exe","sha256":hash,"bytes":1}, "files":{},
-            "data_root":".","shader_root":".","gameplay_verified":false,"nextendo_supported":true,
+            "data_root":".","shader_root":".","gameplay_verified":false,"rustendo_supported":true,
             "menu_themes_supported":true,"menu_light_themes_supported":true,"native_menu_palettes":true,"bloom_supported":true,
             "controller_vibration_supported":true,"rumble_intensity_supported":true,"stick_deadzone_supported":true,
             "course_music_supported":true,"direct_lan_guest_supported":true});
@@ -3732,7 +3732,7 @@ mod tests {
         .unwrap();
         save(&root.join("candidate.json"), &json!({"schema":2, "identity":"fixture", "profile":"mk8d-smm2-experimental",
             "executable":{"path":"fixture.exe","sha256":hash,"bytes":1}, "files":{},
-            "data_root":".","shader_root":".","gameplay_verified":false,"nextendo_supported":true,
+            "data_root":".","shader_root":".","gameplay_verified":false,"rustendo_supported":true,
             "menu_themes_supported":true,"menu_light_themes_supported":true,"native_menu_palettes":true,"bloom_supported":true,
             "controller_vibration_supported":true,"rumble_intensity_supported":true,"stick_deadzone_supported":true,"course_music_supported":true,
             "split_screen_60fps_supported":true,"direct_lan_guest_supported":true})).unwrap();
@@ -3781,12 +3781,12 @@ mod tests {
             dlc_supported: false,
             pack_supported: false,
             cups_supported: false,
-            nextendo_supported: false,
+            rustendo_supported: false,
             temporal_upscaling_supported: false,
             romfs_long_paths_supported: false,
-            nextendo_session_supported: false,
-            nextendo_launcher_supported: false,
-            nextendo_romfs_mods_supported: false,
+            rustendo_session_supported: false,
+            rustendo_launcher_supported: false,
+            rustendo_romfs_mods_supported: false,
             live_settings_supported: false,
             menu_themes_supported: false,
             menu_light_themes_supported: false,

@@ -2,7 +2,7 @@
 
 **English** · [Português](../pt-BR/STATUS.md) · Updated 2026-12-07 · Public release 0.7.1 · [0.7.1 release notes](../releases/0.7.1.md)
 
-0.7.1 is the current public release. It brings the animated Mii preview with the game's own animations, recovery from a damaged `config.json` or Mii profile, clear messages for failed preparations, locks and GPUs without Vulkan 1.3 (#312, #321, #326), less memory over long sessions (#206), anisotropic filtering (#311), steadier dynamic resolution and shader compilation on weaker PCs, two controllers with Steam Input (#278), the Nextendo 2618-0006 error on Windows, RomFS mods and CTGP Deluxe fixes. On Linux and the Steam Deck, the package prepares an Ubuntu 24.04 Distrobox by itself and adds a **MK8-online — Play** entry for Steam; this flow is new and still in testing, not yet confirmed on a physical Steam Deck. The game remains experimental and is not 100% finished. [Full notes](../releases/0.7.1.md)
+0.7.1 is the current public release. It brings the animated Mii preview with the game's own animations, recovery from a damaged `config.json` or Mii profile, clear messages for failed preparations, locks and GPUs without Vulkan 1.3 (#312, #321, #326), less memory over long sessions (#206), anisotropic filtering (#311), steadier dynamic resolution and shader compilation on weaker PCs, two controllers with Steam Input (#278), the Rustendo 2618-0006 error on Windows, RomFS mods and CTGP Deluxe fixes. On Linux and the Steam Deck, the package prepares an Ubuntu 24.04 Distrobox by itself and adds a **MK8-online — Play** entry for Steam; this flow is new and still in testing, not yet confirmed on a physical Steam Deck. The game remains experimental and is not 100% finished. [Full notes](../releases/0.7.1.md)
 
 The main F1 menu has a **Quit** row with confirmation for restarting, returning to the start screen, and quitting to desktop. [Menu details](log/launcher-install.md)
 
@@ -17,9 +17,9 @@ In portable mode, **Support** shows the folder to move and flags data stored out
 **Play → Saves → Import save** validates an extracted 4.0.1 account save, backs up the selected destination, and replaces the Regular or CTGP save. [Save import guide](GUIDE.md#importing-save-data)
 
 The Game files step offers packages and an already extracted folder as separate choices. It shows the executable, game assets and detected metadata version for the selected folder before preparation. Install has two steps, Game files and Prepare game. Later add-on installs and updates are under Play.
-**Start game** attempts Nextendo and connects to Steam if its client is running. The arrow opens **Start offline** over the Play page. A Nextendo startup timeout continues offline. CTGP Deluxe always starts offline. Selecting Online Play with CTGP enabled shows how to restore online play. The startup notice shows the DLC setting. Saves, Language, and Additional Content expand on demand. The scrollbar overlays the main panel, and the sidebar stays in place as you scroll. Additional Content groups DLC, CTGP, RomFS mods and game fonts. The DLC and CTGP switches unlock after verification and default to Disabled on a new import. The N64 Rainbow Road title banner comes from the prepared game's 4.0.1 files and is cached locally. Multiplayer includes Steam rooms and Nextendo.
+**Start game** attempts Rustendo and connects to Steam if its client is running. The arrow opens **Start offline** over the Play page. A Rustendo startup timeout continues offline. CTGP Deluxe always starts offline. Selecting Online Play with CTGP enabled shows how to restore online play. The startup notice shows the DLC setting. Saves, Language, and Additional Content expand on demand. The scrollbar overlays the main panel, and the sidebar stays in place as you scroll. Additional Content groups DLC, CTGP, RomFS mods and game fonts. The DLC and CTGP switches unlock after verification and default to Disabled on a new import. The N64 Rainbow Road title banner comes from the prepared game's 4.0.1 files and is cached locally. Multiplayer includes Steam rooms and Rustendo.
 
-The 0.7.1 hotfix opens the installed RomFS mods folder on Windows. **Play → Additional Content → RomFS mods** installs ZIP mods and manages their names, order and switches. After a crash with active mods, offline startup checks try to isolate the cause. The launcher disables the confirmed set, or the active set if the check is inconclusive, and shows the result. **Start game** asks whether to load enabled RomFS mods with Nextendo. A remembered choice can be reset in **Launcher settings**.
+The 0.7.1 hotfix opens the installed RomFS mods folder on Windows. **Play → Additional Content → RomFS mods** installs ZIP mods and manages their names, order and switches. After a crash with active mods, offline startup checks try to isolate the cause. The launcher disables the confirmed set, or the active set if the check is inconclusive, and shows the result. **Start game** asks whether to load enabled RomFS mods with Rustendo. A remembered choice can be reset in **Launcher settings**.
 
 New CTGP imports preserve cup icon colors, play custom course music directly from the matching stream, and restore localized course names and the console badges for retro tracks. Existing packs can be reimported without replacing their saves. **Video → Frame skipping** works in solo and split-screen races and defaults to Off.
 
@@ -27,7 +27,7 @@ CTGP pack revision 4 uses each custom course's sound bank when available and sha
 
 CTGP pack revision 5 restores the seven soundtrack assignments that CTGP 1.1.1 reuses from Mario Kart 8 Deluxe. Existing packs pick up the assignments on reimport.
 
-The **Online** page separates the Nextendo account and live MK8 Deluxe rooms from Steam status, invites and friends' rooms. The updated runtime keeps Nextendo sign-in across restarts in Windows Credential Manager or the Linux desktop keyring. **Sign out** removes the saved grant. Linux can keep a session in memory when the keyring is unavailable. The launcher shows the last room sample while the game holds the session. First-time sign-in asks the player to confirm the racing server key. Live rows show mode and occupancy.
+The **Online** page separates the Rustendo account and live MK8 Deluxe rooms from Steam status, invites and friends' rooms. The updated runtime keeps Rustendo sign-in across restarts in Windows Credential Manager or the Linux desktop keyring. **Sign out** removes the saved grant. Linux can keep a session in memory when the keyring is unavailable. The launcher shows the last room sample while the game holds the session. First-time sign-in asks the player to confirm the racing server key. Live rows show mode and occupancy.
 
 **Mii Profile** uses a dropdown for saved profiles and a confirmation dialog to delete the selected profile. **Settings** separates in-game controls from the launcher color scheme and corner style. First-run defaults are Original 16:9, 10% stick dead zone, 25% rumble intensity, and the original 30 FPS cap in three- and four-player split-screen. The Bloom setting previews N64 Rainbow Road in 16:9.
 
@@ -35,9 +35,9 @@ Game settings use a fixed save bar, a single volume slider and controller diagra
 
 In the packaged Windows 0.7.0 preview, a [synthetic amiibo scan](log/mii.md#amiibo-suit-unlock-and-save-persistence-in-070) unlocked the Mario racing suit and the unlock persisted after restarting the game.
 
-Two Windows instances with separate Nextendo accounts verified the [native friends list and room entry by ID](log/nextendo.md#live-friends-test-with-two-windows-instances). Joining by friend name stayed disabled in MK8-online. Two Nextendo Ryujinx 1.10.7 instances running MK8 4.0.1 reproduced the disabled Join button and joined the same room by ID.
+Two Windows instances with separate Rustendo accounts verified the [native friends list and room entry by ID](log/rustendo.md#live-friends-test-with-two-windows-instances). Joining by friend name stayed disabled in MK8-online. Two Rustendo Ryujinx 1.10.7 instances running MK8 4.0.1 reproduced the disabled Join button and joined the same room by ID.
 
-The Windows release candidate opened, closed and reopened the Nextendo friend card with and without the optional Mii assets. The model and portraits appeared with the assets installed.
+The Windows release candidate opened, closed and reopened the Rustendo friend card with and without the optional Mii assets. The model and portraits appeared with the assets installed.
 
 ## Qualification
 
@@ -50,7 +50,7 @@ The Windows release candidate opened, closed and reopened the Nextendo friend ca
 | Diagnostics | Support ZIPs capture launch failure context, recent Vulkan submissions on device loss, and guest thread snapshots from a running game | Reports from affected hardware |
 | Solo racing | Full Mushroom Cup with replays and cup progress persisting across a restart; battles, MKTV and Time Trial reached; all 160 courses (48 base, 48 DLC, 64 CTGP) loaded in Time Trial | Full image, audio, controller and restart/save qualification |
 | Mii | Creator with numbered options when the 3D preview is unavailable, automatic game-model preparation and retry when reopening a saved profile, transferable `.charinfo` profiles and the game's own Mii renderer (portraits, suits, driver, minimap) | Mii in LAN lobbies, comparison with console resources |
-| Multiplayer | Nextendo Worldwide VS race completed. Camera distance and ultrawide follow the local driver in Worldwide VS. The account country flag was verified in the pre-race roster. Steam rooms support invites and local LAN tests have run. | A full Steam race between two PCs |
+| Multiplayer | Rustendo Worldwide VS race completed. Camera distance and ultrawide follow the local driver in Worldwide VS. The account country flag was verified in the pre-race roster. Steam rooms support invites and local LAN tests have run. | A full Steam race between two PCs |
 | Graphics | Vulkan runtime with scaled bloom correction for Vancouver Velocity and verified MKTV lighting after VS races; FSR 1, FSR 3.1.6 (run on RX 580), FSR 4 / DLSS (capability-tested only); experimental ultrawide with frame generation. The 0.7.0 preview extends the single-driver camera to local Team VS and all five local battle modes and preserves the original framing in two-player split-screen. | DLSS on RTX, FSR 4 on RDNA 4; more courses and GPUs |
 | Camera selector | Normal launches start each local player in Third Person. Open kart stats or pause to change each player's view using the stick or their Camera panel. Physical controller checks cover solo, two-player split-screen, and the sideways Joy-Con shortcut. The rebuilt 4.0.1 guest provides the camera and input hooks. | Physical checks with three or four players and additional track combinations |
 | Performance | Around 60 FPS in measured race windows on the test PC | VRAM stability over repeated cups, cold-cache stutters, more hardware |
@@ -74,7 +74,7 @@ The installer on `fix-chore` includes the changes since the public 0.6.3 release
 
 - **0.6.2:** on Linux the launcher recognizes the build again (the split-screen and LAN capabilities were read from a Windows DLL, #128); with Steam on Wayland the game uses XWayland so the Steam Controller leaves desktop mode (#131); occlusion results the driver does not return no longer end the game (#127).
 
-- **0.6.1:** Nextendo now has 45 s to refresh the sign-in and fetch the game token; before, on a slow connection the token was never requested and the game closed with code 2 (#125). The log records why and the launcher explains the failure.
+- **0.6.1:** Rustendo now has 45 s to refresh the sign-in and fetch the game token; before, on a slow connection the token was never requested and the game closed with code 2 (#125). The log records why and the launcher explains the failure.
 
 ## 0.6.0 release
 
@@ -97,7 +97,7 @@ The installer on `fix-chore` includes the changes since the public 0.6.3 release
 - The game's dynamic resolution remakes its render targets every frame when the GPU cannot hold 60 FPS.
 - Mii preview differs after swapping in another save (the save keeps a copy of the Mii).
 - Intel integrated GPUs, a 4K monitor in fullscreen and a real 32:9 monitor need retests with player logs.
-- A Steam race between two PCs and Nextendo reconnection.
+- A Steam race between two PCs and Rustendo reconnection.
 
 ## Benchmarks
 

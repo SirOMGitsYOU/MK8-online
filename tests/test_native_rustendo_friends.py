@@ -19,6 +19,6 @@ class NativeFriendsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             exe = Path(folder) / ("friends.exe" if os.name == "nt" else "friends")
             subprocess.run([*cc(), *TARGET_FLAGS, "-std=gnu11", "-I" + str(runtime),
-                            ROOT / "tests/native_nextendo_friends.c", "-o", exe],
+                            ROOT / "tests/native_rustendo_friends.c", "-o", exe],
                            check=True, env=compiler_env())
             subprocess.run([exe], check=True)

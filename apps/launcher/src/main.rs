@@ -22,8 +22,8 @@ mod managed;
 mod manual;
 mod mii_download;
 mod mod_diagnosis;
-mod nextendo_ping;
-mod nextendo_session;
+mod rustendo_ping;
+mod rustendo_session;
 mod portable;
 #[cfg(windows)]
 mod python_setup;

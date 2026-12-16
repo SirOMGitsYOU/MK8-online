@@ -3,7 +3,7 @@
 #include "settings_values.h"
 #include "../ui/settings_children.h"
 #include "../ui/menu_play.h"
-#include "../ui/menu_nextendo.h"
+#include "../ui/menu_rustendo.h"
 #include "../net/social.h"
 #include "../ui/menu_launcher_actions.h"
 #include "controller_edit.h"
@@ -25,7 +25,7 @@ typedef struct {
     uint64_t dialog_cursor, cursor_animation, back_animation, back_icon;
     uint64_t held_pulse, theme_panels[3];
     int shown_theme;
-    bool menu_cursor_active, play_layout, nextendo_layout, visible, reset_motion;
+    bool menu_cursor_active, play_layout, rustendo_layout, visible, reset_motion;
 } MenuPanes;
 // Only guest presentation objects are per page. Input, current section, edits and pending saves stay in one session.
 static MenuPanes selector_panes, fader_panes, *panes=&selector_panes;
@@ -42,7 +42,7 @@ static _Atomic unsigned race_players;
 static bool overlay_wrench;
 static unsigned category, focus, offset;
 enum MenuLevel { MENU_HOME, MENU_OPTIONS, MENU_PLAY_ACTIONS, MENU_ROOMS, MENU_ROOM_DETAILS, MENU_FRIENDS };
-enum PlayAction { PLAY_RESUME, PLAY_NEXTENDO, PLAY_MII, PLAY_ROOMS, PLAY_ENTER, PLAY_LEAVE, PLAY_IDLE };
+enum PlayAction { PLAY_RESUME, PLAY_RUSTENDO, PLAY_MII, PLAY_ROOMS, PLAY_ENTER, PLAY_LEAVE, PLAY_IDLE };
 static enum PlayAction play_actions[2+MENU_LAUNCHER_ACTION_COUNT], play_pending=PLAY_IDLE;
 static unsigned play_count;
 static uint64_t play_pressed_at, play_checked_at;
@@ -759,8 +759,8 @@ static Mk8Setting selected(void) {
     return row;
 }
 
-static bool nextendo_page(void) { return menu_level==MENU_ROOMS || menu_level==MENU_ROOM_DETAILS || menu_level==MENU_FRIENDS; }
-static const char *nextendo_tip(Mk8MenuLanguage lang);
+static bool rustendo_page(void) { return menu_level==MENU_ROOMS || menu_level==MENU_ROOM_DETAILS || menu_level==MENU_FRIENDS; }
+static const char *rustendo_tip(Mk8MenuLanguage lang);
 static bool friend_row_focused(void);
 static bool service_header;
 static void enter_settings_category(Cpu *c,unsigned group);
@@ -783,8 +783,8 @@ static void settings_tips(Cpu *c) {
             {MK8_TIP_BACK,menu_level==MENU_HOME ? mk8_menu_text(lang,"Close","Fechar","Cerrar") : mk8_menu_text(lang,"Back","Voltar","Volver")}};
         const char *description=menu_level==MENU_PLAY_ACTIONS ? mk8_menu_play_text(lang,&play_session,PLAY_INSTRUCTION) : NULL;
         bool detail=menu_level==MENU_ROOM_DETAILS;
-        if(nextendo_page()) description=nextendo_tip(lang);
-        if(nextendo_page() && !detail && service_header) actions[0]=(struct TipAction){MK8_TIP_CONFIRM,
+        if(rustendo_page()) description=rustendo_tip(lang);
+        if(rustendo_page() && !detail && service_header) actions[0]=(struct TipAction){MK8_TIP_CONFIRM,
             menu_level==MENU_ROOMS ? mk8_menu_text(lang,"View friends","Ver amigos","Ver amigos") : mk8_menu_text(lang,"View rooms","Ver salas","Ver salas")};
         else if(friend_row_focused()) actions[0]=(struct TipAction){MK8_TIP_DOWN,mk8_menu_text(lang,"Scroll","Rolar","Recorrer")};
         action_tips(c,description,actions+(detail ? 1 : 0),detail ? 1 : 2,""); return;
@@ -864,11 +864,11 @@ static void draw_play_info(Cpu *c,Mk8MenuLanguage lang) {
     call(c,0x70008adc54ull,panes->values[5],c->sp+128,0,0,0);
 }
 
-#include "settings_nextendo.h"
+#include "settings_rustendo.h"
 
 static void enter_settings_category(Cpu *c,unsigned group) {
     (void)c;
-    if(menu_level!=MENU_OPTIONS) settings_from_service=nextendo_page();
+    if(menu_level!=MENU_OPTIONS) settings_from_service=rustendo_page();
     if(rich_category()) mk8_native_rows_close();
     menu_level=MENU_OPTIONS;
     category=group==MENU_QUICK ? SETTINGS_QUICK : group<=MENU_CONTROLS ? group-MENU_VIDEO : group;
@@ -899,7 +899,7 @@ static unsigned option_count(void) {
 }
 
 static unsigned menu_action_count(void) {
-    if(nextendo_page()) return menu_level==MENU_ROOM_DETAILS ? room_detail_row_count() : service_count;
+    if(rustendo_page()) return menu_level==MENU_ROOM_DETAILS ? room_detail_row_count() : service_count;
     return menu_level==MENU_HOME ? HOME_COUNT : play_count;
 }
 static void paint_theme(Cpu *c) {
@@ -914,8 +914,8 @@ static void paint_theme(Cpu *c) {
 static void paint(Cpu *c) {
     paint_theme(c);
     bool options=menu_level==MENU_OPTIONS,play=menu_level==MENU_PLAY_ACTIONS;
-    bool rooms=nextendo_page(),quit=quit_page();
-    if(panes->play_layout!=play || panes->nextendo_layout!=rooms) {
+    bool rooms=rustendo_page(),quit=quit_page();
+    if(panes->play_layout!=play || panes->rustendo_layout!=rooms) {
         // Play borrows the category heading and last row for read-only session details.
         controller_place(c,find(c,panes->root,"L_SettingsRow0"),0,play || rooms ? 174 : 150);
         visible(c,panes->rows[0]+0x30,"L_Btn_LR",!play && !rooms);
@@ -924,7 +924,7 @@ static void paint(Cpu *c) {
         pane_scale(panes->values[5],play ? .66f : 1.f);
         controller_place(c,panes->values[5],play ? -418 : 0,0);
         if(play) controller_place(c,panes->labels[5],220,0);
-        panes->play_layout=play; panes->nextendo_layout=rooms;
+        panes->play_layout=play; panes->rustendo_layout=rooms;
     }
     const char *category_name=options && !quit ? mk8_menu_label(mk8_menu_language(),mk8_menu_groups[category_groups[category]]) : NULL;
     const char *heading=menu_level==MENU_HOME ? mk8_menu_text(mk8_menu_language(),"Menu","Menu","Menú") :
@@ -953,14 +953,14 @@ static void paint(Cpu *c) {
         controller_place(c,find(c,panes->root,name),0,options && !quit ? 60-(int)(i-1)*60 : play || rooms ? 100-(int)(i-1)*60 : 145-(int)(i-1)*70);
         // The value pane sits 195 units right of center and holds up to 49 UTF-16 units.
         controller_place(c,panes->values[i],0,0);
-        if(rooms) { draw_nextendo_row(c,i,offset+i-1); continue; }
+        if(rooms) { draw_rustendo_row(c,i,offset+i-1); continue; }
         controller_place(c,panes->labels[i],options ? -245 : 0,0);
         if(!options) {
             unsigned index=offset+i-1;
             Mk8MenuLabel label;
             if(play) {
                 enum PlayAction action=play_actions[index];
-                label=action==PLAY_RESUME ? mk8_play_back : action==PLAY_NEXTENDO ? mk8_play_open_nextendo :
+                label=action==PLAY_RESUME ? mk8_play_back : action==PLAY_RUSTENDO ? mk8_play_open_rustendo :
                     mk8_menu_launcher_actions[action-PLAY_MII].label;
             } else label=mk8_menu_pages[mk8_home_pages[index]];
             text(c,panes->labels[i],mk8_menu_label(mk8_menu_language(),label)); text(c,panes->values[i],"");
@@ -995,7 +995,7 @@ static void paint(Cpu *c) {
         visible(c,panes->rows[i]+0x30,"L_Btn_LR",row.enabled && (row.kind==SETTING_CHOICE || row.kind==SETTING_NUMBER));
     }
     if(play) draw_play_info(c,mk8_menu_language());
-    if(rooms) draw_nextendo_header(c);
+    if(rooms) draw_rustendo_header(c);
     if(panes->scrollbar) {
         visible(c,panes->root,"L_SettingsScroll",count>SETTINGS_VISIBLE);
         float args[5]={0,(float)offset,(float)(count>SETTINGS_VISIBLE ? count-SETTINGS_VISIBLE : 0),SETTINGS_VISIBLE,(float)count};
@@ -1023,7 +1023,7 @@ static void end_motion(Cpu *c) {
 
 static void draw(Cpu *c) {
     int depth=menu_level==MENU_HOME ? 0 : 1;
-    if(nextendo_page() || (menu_level==MENU_OPTIONS && settings_from_service)) {
+    if(rustendo_page() || (menu_level==MENU_OPTIONS && settings_from_service)) {
         if(service_parent==MENU_PLAY_ACTIONS) ++depth;
         if(menu_level==MENU_ROOM_DETAILS || menu_level==MENU_OPTIONS) ++depth;
     }
@@ -1343,7 +1343,7 @@ static void menu_cursor(Cpu *c,bool show) {
             call(c,0x70008ad300ull,panes->cursor_animation,1,0,0,0);
         } else position_cursor(c,0,-195,false);
     }
-    if(show) position_cursor(c,0,(menu_level==MENU_PLAY_ACTIONS || nextendo_page()) ? 100-(int)(focus-offset)*60 : 145-(int)(focus-offset)*70,true);
+    if(show) position_cursor(c,0,(menu_level==MENU_PLAY_ACTIONS || rustendo_page()) ? 100-(int)(focus-offset)*60 : 145-(int)(focus-offset)*70,true);
 }
 
 static void controller_highlight(Cpu *c) {
@@ -1745,13 +1745,13 @@ static void begin_play_action(Cpu *c,enum PlayAction action) {
         if(panes->dialog_cursor) call(c,0x7000443320ull,panes->dialog_cursor,0,0,0,0);
         menu_sound(c,0x7000ed87bfull);
     }
-    if(action==PLAY_ENTER || action==PLAY_LEAVE || action==PLAY_NEXTENDO) finish_play_action(c);
+    if(action==PLAY_ENTER || action==PLAY_LEAVE || action==PLAY_RUSTENDO) finish_play_action(c);
 }
 
 static void finish_play_action(Cpu *c) {
     enum PlayAction action=play_pending;
     uint64_t elapsed=plat_now_ns()-play_pressed_at;
-    if(action!=PLAY_ENTER && action!=PLAY_NEXTENDO && action!=PLAY_LEAVE && elapsed<160000000ull) {
+    if(action!=PLAY_ENTER && action!=PLAY_RUSTENDO && action!=PLAY_LEAVE && elapsed<160000000ull) {
         if(action==PLAY_RESUME) appear(c,1.f-(float)elapsed/160000000.f);
         return;
     }
@@ -1761,13 +1761,13 @@ static void finish_play_action(Cpu *c) {
         if(exiting) { exit_from=0; return; }
     } else if(action==PLAY_ENTER) {
         menu_level=MENU_PLAY_ACTIONS; focus=offset=0;
-        play_actions[0]=PLAY_RESUME; play_actions[1]=PLAY_NEXTENDO; play_count=2;
+        play_actions[0]=PLAY_RESUME; play_actions[1]=PLAY_RUSTENDO; play_count=2;
         for(int i=0;i<MENU_LAUNCHER_ACTION_COUNT;i++)
             if(mk8_menu_launcher_actions[i].available()) play_actions[play_count++]=(enum PlayAction)(PLAY_MII+i);
         mk8_menu_play_session(&play_session); play_checked_at=plat_now_ns();
     } else if(action==PLAY_LEAVE) {
         menu_level=MENU_HOME; focus=MENU_PLAY; offset=0;
-    } else if(action==PLAY_NEXTENDO) {
+    } else if(action==PLAY_RUSTENDO) {
         enter_service(MENU_PLAY_ACTIONS,MENU_ROOMS);
     } else {
         const Mk8MenuLauncherAction *launcher=&mk8_menu_launcher_actions[action-PLAY_MII];
@@ -2094,7 +2094,7 @@ void mk8_settings_page_tick(uint64_t page, bool open) {
     if(play_pending!=PLAY_IDLE) {
         finish_play_action(c); previous=b; touched=touch; *c=saved; return;
     }
-    if(nextendo_page() && plat_now_ns()-service_checked_at>=1000000000ull) {
+    if(rustendo_page() && plat_now_ns()-service_checked_at>=1000000000ull) {
         if(update_service()) {
             // Consume edges sampled against the old rows before a refreshed target can receive them.
             draw(c); previous=b; touched=touch; *c=saved; return;
@@ -2147,8 +2147,8 @@ void mk8_settings_page_tick(uint64_t page, bool open) {
         unsigned old_focus=focus;
         bool change=false, confirm=(edge&1)!=0; int direction=0;
         if(menu_level!=MENU_OPTIONS) {
-            if(nextendo_page()) {
-                nextendo_input(c,edge,close,confirm,touch && !touched,x,y);
+            if(rustendo_page()) {
+                rustendo_input(c,edge,close,confirm,touch && !touched,x,y);
                 previous=b; touched=touch; *c=saved; return;
             }
             bool play=menu_level==MENU_PLAY_ACTIONS;
@@ -2175,7 +2175,7 @@ void mk8_settings_page_tick(uint64_t page, bool open) {
                 else if(confirm) {
                     pulse_slot(c,focus-offset+1);
                     if(focus==HOME_SETTINGS) enter_settings_category(c,MENU_QUICK);
-                    else if(focus==HOME_NEXTENDO) enter_service(MENU_HOME,MENU_ROOMS);
+                    else if(focus==HOME_RUSTENDO) enter_service(MENU_HOME,MENU_ROOMS);
                     else if(focus==HOME_EXIT) enter_settings_category(c,MENU_QUIT);
                 }
                 if(close || confirm || old_focus!=focus) {

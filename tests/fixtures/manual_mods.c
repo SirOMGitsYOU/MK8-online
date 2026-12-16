@@ -13,7 +13,7 @@ void game_modules_loaded(void) {}
 void rt_fatal_trace(void) { abort(); }
 bool plat_exe_path(char *path, size_t cap) { return snprintf(path,cap,"./lookup.exe") < (int)cap; }
 bool plat_remove_tree(const char *path) { (void)path; abort(); }
-bool mk8_nextendo_enabled(void) { return !strcmp(getenv("MK8_NEXTENDO_TEST"),"1"); }
+bool mk8_rustendo_enabled(void) { return !strcmp(getenv("MK8_RUSTENDO_TEST"),"1"); }
 void mk8_settings_button_build(uint64_t page) { abort(); }
 void mk8_settings_button_hover(uint64_t page,unsigned instant) { abort(); }
 void mk8_settings_page_build(uint64_t page) { abort(); }

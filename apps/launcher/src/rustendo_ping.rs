@@ -1,4 +1,4 @@
-//! (#283) Latency to Nextendo, shown on the Online page: the TCP connect time to the game server the
+//! (#283) Latency to Rustendo, shown on the Online page: the TCP connect time to the game server the
 //! runtime uses (net/netcfg.c, NEXTENDO_SERVER) and to the account service. Measured off the request
 //! thread, at most every few seconds, and only while the page asks for it.
 use serde_json::{json, Value};
@@ -9,7 +9,7 @@ use std::{
 };
 
 const GAME_SERVER: &str = "51.178.29.194:443";
-const ACCOUNT_SERVICE: &str = "nextendo.network:443";
+const ACCOUNT_SERVICE: &str = "rustendo.network:443";
 const TIMEOUT: Duration = Duration::from_millis(1500);
 const REFRESH: Duration = Duration::from_secs(10);
 
@@ -56,7 +56,7 @@ impl Ping {
             let shared = Arc::clone(&self.state);
             let [game, account] = self.targets;
             let spawned = std::thread::Builder::new()
-                .name("nextendo-ping".into())
+                .name("rustendo-ping".into())
                 .spawn(move || {
                     let game_ms = connect_ms(game);
                     let account_ms = connect_ms(account);

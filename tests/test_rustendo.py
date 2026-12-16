@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @unittest.skipUnless(os.name == 'nt', 'Windows runtime required')
-class NextendoTests(unittest.TestCase):
+class RustendoTests(unittest.TestCase):
     def test_launcher_account_snapshot(self):
         self.run_flow('launcher_snapshot')
 
@@ -29,7 +29,7 @@ class NextendoTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / 'toolchain'))
         from native import DEFAULT_COMPILER, compiler_env
         from host import DEPS
-        with tempfile.TemporaryDirectory(prefix='mk8-nextendo-vault-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='mk8-rustendo-vault-') as tmp:
             folder = Path(tmp)
             source = folder / 'vault.c'
             exe = folder / 'vault.exe'
@@ -50,19 +50,19 @@ int main(int argc,char **argv) {
 ''', encoding='utf-8')
             env = compiler_env()
             env.pop('RECOMP_NEXTENDO_API', None)
-            env['MK8_NEXTENDO_CREDENTIAL'] = 'MK8-online/Nextendo/v1/' + secrets.token_hex(32)
+            env['MK8_RUSTENDO_CREDENTIAL'] = 'MK8-online/Rustendo/v1/' + secrets.token_hex(32)
             subprocess.run([
                 str(DEFAULT_COMPILER), 'cc', '-target', 'x86_64-windows-gnu', '-O1', '-UNDEBUG',
                 '-I' + str(ROOT / 'upstream/smm2recomp/recomp/runtime'), '-L' + str(DEPS / 'lib'),
-                str(source), str(ROOT / 'runtime/mk8/net/nextendo_session.c'),
+                str(source), str(ROOT / 'runtime/mk8/net/rustendo_session.c'),
                 '-lwinpthread', '-ladvapi32', '-o', str(exe),
             ], check=True, env=env)
 
             def fresh_launcher(*args):
-                name = 'Local\\MK8-Nextendo-' + secrets.token_hex(16)
+                name = 'Local\\MK8-Rustendo-' + secrets.token_hex(16)
                 with mmap.mmap(-1, 600, tagname=name) as slot:
                     subprocess.run([exe, *args], cwd=folder,
-                                   env=dict(env, MK8_NEXTENDO_SESSION=name), check=True, timeout=10)
+                                   env=dict(env, MK8_RUSTENDO_SESSION=name), check=True, timeout=10)
                     return slot[0]
 
             try:
@@ -75,18 +75,18 @@ int main(int argc,char **argv) {
             self.assertEqual(fresh_launcher('absent'), 0)
 
     def run_flow(self, scenario, login_play=False):
-        exe = os.environ.get('MK8_NEXTENDO_TEST_EXE')
+        exe = os.environ.get('MK8_RUSTENDO_TEST_EXE')
         if not exe:
             candidate = json.loads((ROOT/'local/candidate.json').read_text())
             exe = candidate['executable']['path']
-        self.assertTrue(Path(exe).is_file(), 'Build the runtime or set MK8_NEXTENDO_TEST_EXE')
+        self.assertTrue(Path(exe).is_file(), 'Build the runtime or set MK8_RUSTENDO_TEST_EXE')
         calls = []
         client_ids = []
         class Api(BaseHTTPRequestHandler):
             def log_message(self, *_):
                 pass
             def do_POST(self):
-                client_ids.append(self.headers.get('X-Nextendo-Client-Id'))
+                client_ids.append(self.headers.get('X-Rustendo-Client-Id'))
                 body = self.rfile.read(int(self.headers['Content-Length'])).decode()
                 calls.append((self.path, parse_qs(body)))
                 if scenario == 'legacy_token_path' and self.path == '/api/oauth/token':
@@ -96,7 +96,7 @@ int main(int argc,char **argv) {
                 payload = json.dumps({'access_token':'synthetic-access', 'refresh_token':'synthetic-refresh', 'expires_in':3600}).encode()
                 self.send_response(200); self.send_header('Content-Length', str(len(payload))); self.end_headers(); self.wfile.write(payload)
             def do_GET(self):
-                client_ids.append(self.headers.get('X-Nextendo-Client-Id'))
+                client_ids.append(self.headers.get('X-Rustendo-Client-Id'))
                 calls.append((self.path, self.headers.get('Authorization')))
                 if self.path == '/api/me':
                     if scenario == 'country_denied':
@@ -134,22 +134,22 @@ int main(int argc,char **argv) {
         server = ThreadingHTTPServer(('127.0.0.1', 0), Api)
         thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
         try:
-            with tempfile.TemporaryDirectory(prefix='mk8-nextendo-') as tmp:
+            with tempfile.TemporaryDirectory(prefix='mk8-rustendo-') as tmp:
                 folder = Path(tmp)
                 (folder/'save.dat').write_bytes(b'preserve-me')
-                env = dict(os.environ, MK8_NEXTENDO_TEST='1', RECOMP_NEXTENDO_API=f'http://127.0.0.1:{server.server_port}')
+                env = dict(os.environ, MK8_RUSTENDO_TEST='1', RECOMP_NEXTENDO_API=f'http://127.0.0.1:{server.server_port}')
                 env['MK8_MENU_PROTOTYPE'] = '0'
-                env.pop('MK8_NEXTENDO_SOCIAL_TEST', None)
+                env.pop('MK8_RUSTENDO_SOCIAL_TEST', None)
                 if scenario.startswith('social_'):
                     del env['MK8_MENU_PROTOTYPE']
-                    env['MK8_NEXTENDO_SOCIAL_TEST'] = '1'
-                if scenario == 'disabled': env['MK8_NEXTENDO_TEST'] = '0'
+                    env['MK8_RUSTENDO_SOCIAL_TEST'] = '1'
+                if scenario == 'disabled': env['MK8_RUSTENDO_TEST'] = '0'
                 if scenario == 'launcher_snapshot':
-                    env['MK8_NEXTENDO_SESSION'] = 'Local\\MK8-Nextendo-' + secrets.token_hex(16)
-                    slot = mmap.mmap(-1, 600, tagname=env['MK8_NEXTENDO_SESSION'])
+                    env['MK8_RUSTENDO_SESSION'] = 'Local\\MK8-Rustendo-' + secrets.token_hex(16)
+                    slot = mmap.mmap(-1, 600, tagname=env['MK8_RUSTENDO_SESSION'])
                     self.addCleanup(slot.close)
-                command = ('--nextendo-launcher-login' if scenario == 'launcher_snapshot'
-                           else '--nextendo-login-play' if login_play else '--nextendo-auth-test')
+                command = ('--rustendo-launcher-login' if scenario == 'launcher_snapshot'
+                           else '--rustendo-login-play' if login_play else '--rustendo-auth-test')
                 proc = subprocess.Popen([exe, command], cwd=folder, env=env,
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=subprocess.CREATE_NO_WINDOW)
                 try:
@@ -183,15 +183,15 @@ int main(int argc,char **argv) {
                     output, errors = proc.communicate(timeout=25)
                     if scenario == 'launcher_snapshot':
                         self.assertEqual(proc.returncode, 0, errors)
-                        line = next(line for line in output.splitlines() if line.startswith('MK8 Nextendo snapshot '))
-                        account = json.loads(line.removeprefix('MK8 Nextendo snapshot '))
+                        line = next(line for line in output.splitlines() if line.startswith('MK8 Rustendo snapshot '))
+                        account = json.loads(line.removeprefix('MK8 Rustendo snapshot '))
                         self.assertEqual(account['username'], 'Player "One"')
                         self.assertTrue(account['signed_in'])
                         self.assertEqual(account['players'], 2)
                         self.assertEqual(account['rooms'][0], {'mode':'Worldwide race', 'state':'waiting', 'players':2, 'capacity':12})
                         self.assertNotIn('synthetic-access', output + errors)
                         self.assertEqual(slot[:600].split(b'\0', 1)[0], b'synthetic-refresh')
-                        refreshed = subprocess.run([exe, '--nextendo-launcher-status'], cwd=folder, env=env,
+                        refreshed = subprocess.run([exe, '--rustendo-launcher-status'], cwd=folder, env=env,
                                                    capture_output=True, text=True, timeout=20, check=True,
                                                    creationflags=subprocess.CREATE_NO_WINDOW)
                         self.assertIn('"players":2', refreshed.stdout)
@@ -275,7 +275,7 @@ int main(int argc,char **argv) {
     def test_session_reuse_rotation_expiry_and_transient_error_across_game_processes(self):
         import mmap
         import uuid
-        exe = os.environ.get('MK8_NEXTENDO_TEST_EXE') or json.loads((ROOT/'local/candidate.json').read_text())['executable']['path']
+        exe = os.environ.get('MK8_RUSTENDO_TEST_EXE') or json.loads((ROOT/'local/candidate.json').read_text())['executable']['path']
         grants = []
         fault = None
 
@@ -305,9 +305,9 @@ int main(int argc,char **argv) {
         self.addCleanup(server.shutdown)
         with tempfile.TemporaryDirectory() as tmp:
             def launch(name, browser):
-                env = dict(os.environ, MK8_NEXTENDO_SESSION=name, MK8_NEXTENDO_TEST='1',
+                env = dict(os.environ, MK8_RUSTENDO_SESSION=name, MK8_RUSTENDO_TEST='1',
                            RECOMP_NEXTENDO_API=f'http://127.0.0.1:{server.server_port}')
-                with subprocess.Popen([exe, '--nextendo-login-play'], cwd=tmp, env=env, text=True,
+                with subprocess.Popen([exe, '--rustendo-login-play'], cwd=tmp, env=env, text=True,
                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
                     try:
                         if browser:
@@ -326,7 +326,7 @@ int main(int argc,char **argv) {
                         self.assertEqual(proc.returncode, 2, output)
                     finally:
                         if proc.poll() is None: proc.kill()
-            name = 'Local\\MK8-Nextendo-' + uuid.uuid4().hex
+            name = 'Local\\MK8-Rustendo-' + uuid.uuid4().hex
             with mmap.mmap(-1, 600, tagname=name):
                 launch(name, True)
                 launch(name, False)
@@ -348,13 +348,13 @@ int main(int argc,char **argv) {
         sys.path.insert(0, str(ROOT / 'toolchain'))
         from native import DEFAULT_COMPILER, compiler_env
         from host import DEPS
-        from nextendo import prepare as prepare_nextendo
+        from rustendo import prepare as prepare_rustendo
         import shutil
         upstream = ROOT / 'upstream/smm2recomp/recomp/runtime'
-        with tempfile.TemporaryDirectory(prefix='mk8-nextendo-pin-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='mk8-rustendo-pin-') as tmp:
             tmp_path = Path(tmp)
             shutil.copytree(upstream, tmp_path / 'runtime')
-            prepare_nextendo(tmp_path / 'runtime')
+            prepare_rustendo(tmp_path / 'runtime')
             harness = tmp_path / 'pin_test.c'
             harness.write_text(r'''
 #include <assert.h>
@@ -370,7 +370,7 @@ bool nextendo_signed_in(void) { return true; }
 bool nextendo_online_status(int timeout_ms, bool *allow, char *reason, size_t cap) {
     (void)timeout_ms; (void)reason; (void)cap; *allow = true; return true;
 }
-bool mk8_nextendo_enabled(void) { return true; }
+bool mk8_rustendo_enabled(void) { return true; }
 bool game_net_config(const char *k, char *out, size_t cap) {
     if (!strcmp(k, "backend") && cap > 8) { strcpy(out, "nextendo"); return true; }
     return false;
@@ -379,14 +379,14 @@ void game_net_config_set(const char *k, const char *v) { (void)k; (void)v; }
 int main(void) {
     uint8_t game_pin[32], znc_pin[32], other_pin[32];
     _putenv("RECOMP_NEXTENDO_TLS_PIN=770551f13152f3d55370de6c039d3859cff0d39882f27c6c9fc6cfdb327d74b8");
-    _putenv("RECOMP_NEXTENDO_ZNC_TLS_PIN=");
+    _putenv("RECOMP_RUSTENDO_ZNC_TLS_PIN=");
     net_config_reload();
     assert(net_tls_pin_for_host("g2b309e01-lp1.s.n.srv.nintendo.net", game_pin));
     assert(net_tls_pin_for_host("api-lp1.znc.srv.nintendo.net", znc_pin));
     assert(memcmp(game_pin, znc_pin, 32) == 0);
     assert(game_pin[0] == 0x77 && game_pin[1] == 0x05);
 
-    _putenv("RECOMP_NEXTENDO_ZNC_TLS_PIN=eb22631902f276218368e59dfac73f656bf8391c356e6c37f079049db40d596f");
+    _putenv("RECOMP_RUSTENDO_ZNC_TLS_PIN=eb22631902f276218368e59dfac73f656bf8391c356e6c37f079049db40d596f");
     net_config_reload();
     assert(net_tls_pin_for_host("g2b309e01-lp1.s.n.srv.nintendo.net", game_pin));
     assert(net_tls_pin_for_host("api-lp1.znc.srv.nintendo.net", znc_pin));
@@ -396,12 +396,12 @@ int main(void) {
     assert(memcmp(game_pin, other_pin, 32) == 0);
     assert(memcmp(game_pin, znc_pin, 32) != 0);
 
-    _putenv("RECOMP_NEXTENDO_ZNC_TLS_PIN=invalid-short-pin");
+    _putenv("RECOMP_RUSTENDO_ZNC_TLS_PIN=invalid-short-pin");
     net_config_reload();
     assert(net_tls_pin_for_host("api-lp1.znc.srv.nintendo.net", znc_pin));
     assert(memcmp(game_pin, znc_pin, 32) == 0);
     uint32_t race_ip, nat_ip, znc_ip;
-    _putenv("MK8_NEXTENDO_COMMUNITY=1");
+    _putenv("MK8_RUSTENDO_COMMUNITY=1");
     _putenv("RECOMP_NEXTENDO_SERVER=192.0.2.1");
     _putenv("RECOMP_NEXTENDO_NAT=192.0.2.2");
     net_config_reload();

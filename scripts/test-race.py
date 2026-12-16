@@ -104,20 +104,20 @@ def profile_environment(profile):
     return env
 
 
-def wait_capture(child, timeout, log, nextendo=False):
+def wait_capture(child, timeout, log, rustendo=False):
     """Monitor only this test's process; the runtime parent waits for its ASLR child."""
     started = monotonic()
     opened_oauth = False
     signed_in = False
     try:
         while child.poll() is None:
-            if nextendo and log.is_file():
+            if rustendo and log.is_file():
                 text = log.read_text(encoding='utf-8', errors='replace')
                 if not opened_oauth:
                     for line in text.splitlines():
-                        if line.startswith('https://nextendo.network/oauth/authorize?'):
+                        if line.startswith('https://rustendo.network/oauth/authorize?'):
                             opened_oauth = True
-                            print(f'Nextendo OAuth URL: {line}', flush=True)
+                            print(f'Rustendo OAuth URL: {line}', flush=True)
                             try:
                                 webbrowser.open(line)
                             except Exception:
@@ -125,7 +125,7 @@ def wait_capture(child, timeout, log, nextendo=False):
                             break
                 if not signed_in and '[nextendo] sign-in ok' in text:
                     signed_in = True
-                    print('Nextendo sign-in ok! Booting MK8 Online Play...', flush=True)
+                    print('Rustendo sign-in ok! Booting MK8 Online Play...', flush=True)
             if shutil.disk_usage(LOCAL).free < 4 * 1024**3:
                 raise SystemExit(f'Capture stopped to preserve the 4 GiB disk reserve. See {log}')
             if monotonic() - started > timeout:
@@ -207,12 +207,12 @@ def run(args):
     log = session / 'game.log'
     with log.open('wb') as stream:
         child = subprocess.Popen(
-            [candidate['executable']['path'], *(['--nextendo-login-play'] if args.nextendo else []),
+            [candidate['executable']['path'], *(['--rustendo-login-play'] if args.rustendo else []),
              str(Path(candidate['data_root']) / 'extracted')],
             cwd=data, env=env, stdin=subprocess.DEVNULL, stdout=stream,
             stderr=subprocess.STDOUT,
         )
-        wait_capture(child, args.timeout, log, args.nextendo)
+        wait_capture(child, args.timeout, log, args.rustendo)
     rows = PERF.findall(log.read_text(encoding='utf-8', errors='replace'))
     print(f'Exit {child.returncode}, {monotonic() - started:.1f}s', flush=True)
     for elapsed, frame, fps, peak in rows[-8:]:
@@ -241,7 +241,7 @@ if __name__ == '__main__':
     parser.add_argument('--track', type=int, choices=range(4), help='Track 0-3 of --cup (overrides --course)')
     parser.add_argument('--env', action='append', default=[], type=lambda x: x.split('=', 1))
     parser.add_argument('--candidate', type=Path, help='candidate.json of another data folder (e.g. a fresh build)')
-    parser.add_argument('--nextendo', action='store_true', help='Authenticate in this process before boot; requires MK8_NEXTENDO_TEST=1')
+    parser.add_argument('--rustendo', action='store_true', help='Authenticate in this process before boot; requires MK8_RUSTENDO_TEST=1')
     parser.add_argument('--interactive', action='store_true', help='Use live controls and close the game normally; keeps isolated saves and the timeout')
     args = parser.parse_args()
     if args.mode != 'time-trial' and (args.course != 'stadium' or args.cup != 'mushroom' or args.track is not None):

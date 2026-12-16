@@ -1,4 +1,4 @@
-"""Check the native Nextendo slot against a private Linux Secret Service."""
+"""Check the native Rustendo slot against a private Linux Secret Service."""
 import ctypes.util
 import os
 from pathlib import Path
@@ -18,7 +18,7 @@ HARNESS = r'''
 #include <string.h>
 #include "net/secure_store.h"
 
-bool mk8_nextendo_forget_saved(void);
+bool mk8_rustendo_forget_saved(void);
 
 int main(int argc,char **argv) {
     assert(argc>=2);
@@ -30,7 +30,7 @@ int main(int argc,char **argv) {
         assert(secure_get("refresh_token",token,sizeof token) && !strcmp(token,argv[2]));
     } else if (!strcmp(argv[1],"get")) {
         assert(argc==3 && secure_get("refresh_token",token,sizeof token) && !strcmp(token,argv[2]));
-    } else if (!strcmp(argv[1],"clear")) assert(mk8_nextendo_forget_saved());
+    } else if (!strcmp(argv[1],"clear")) assert(mk8_rustendo_forget_saved());
     else assert(!secure_get("refresh_token",token,sizeof token));
 }
 '''
@@ -41,8 +41,8 @@ def run_with_fresh_slot(exe, target, *args):
     try:
         os.fchmod(fd, 0o600)
         os.ftruncate(fd, 600)
-        env = dict(os.environ, MK8_NEXTENDO_SESSION=f'/proc/{os.getpid()}/fd/{fd}',
-                   MK8_NEXTENDO_CREDENTIAL=target)
+        env = dict(os.environ, MK8_RUSTENDO_SESSION=f'/proc/{os.getpid()}/fd/{fd}',
+                   MK8_RUSTENDO_CREDENTIAL=target)
         env.pop('RECOMP_NEXTENDO_API', None)
         env.pop('LARECOMP_GAME_LIB', None)
         subprocess.run([exe, *args], check=True, env=env, timeout=10)
@@ -69,8 +69,8 @@ def exercise_service(exe):
         else:
             raise AssertionError('Private Secret Service did not start')
 
-        target = 'MK8-online/Nextendo/v1/' + secrets.token_hex(32)
-        other = 'MK8-online/Nextendo/v1/' + secrets.token_hex(32)
+        target = 'MK8-online/Rustendo/v1/' + secrets.token_hex(32)
+        other = 'MK8-online/Rustendo/v1/' + secrets.token_hex(32)
         try:
             run_with_fresh_slot(exe, target, 'set', 'synthetic-initial')
             assert run_with_fresh_slot(exe, target, 'get', 'synthetic-initial') == b's'
@@ -90,7 +90,7 @@ def exercise_service(exe):
 
 
 @unittest.skipUnless(LINUX and shutil.which('cc'), 'Linux and a C compiler are required')
-class LinuxNextendoKeyringTests(unittest.TestCase):
+class LinuxRustendoKeyringTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='mk8-keyring-')
         self.addCleanup(self.temp.cleanup)
@@ -109,14 +109,14 @@ void secure_del(const char *);
 ''', encoding='utf-8')
         runtime = ROOT / 'runtime/mk8/net'
         subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-pthread', '-I', str(self.root),
-                        str(self.source), str(runtime / 'nextendo_session.c'), str(runtime / 'nextendo_keyring.c'),
+                        str(self.source), str(runtime / 'rustendo_session.c'), str(runtime / 'rustendo_keyring.c'),
                         '-ldl', '-o', str(self.exe)], check=True)
 
     def test_session_without_keyring(self):
         from unittest.mock import patch
         env = {key: value for key, value in os.environ.items()
                if key not in {'DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR'}}
-        target = 'MK8-online/Nextendo/v1/' + secrets.token_hex(32)
+        target = 'MK8-online/Rustendo/v1/' + secrets.token_hex(32)
         with patch.dict(os.environ, env, clear=True):
             self.assertEqual(run_with_fresh_slot(self.exe, target, 'memory', 'synthetic-only'), b's')
             run_with_fresh_slot(self.exe, target, 'clear')

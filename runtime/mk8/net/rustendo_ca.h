@@ -1,5 +1,5 @@
-// Nextendo Network CA, distributed at https://wiki.nextendo.network/media/certs/nextendo-network-ca.pem
-static const unsigned char nextendo_ca_pem[] =
+// Rustendo Network CA, distributed at https://wiki.rustendo.network/media/certs/rustendo-network-ca.pem
+static const unsigned char rustendo_ca_pem[] =
 "-----BEGIN CERTIFICATE-----\n"
 "MIIDUzCCAjugAwIBAgIUe2MLLv0r9SUfUu/Y3QCzveSq6eswDQYJKoZIhvcNAQEL\n"
 "BQAwMTEcMBoGA1UEAwwTTmV4dGVuZG8gTmV0d29yayBDQTERMA8GA1UECgwITmV4\n"

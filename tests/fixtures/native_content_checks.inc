@@ -39,11 +39,11 @@ static void check_native_pages() {
     }
     io.ConfigFlags|=ImGuiConfigFlags_NavEnableKeyboard|ImGuiConfigFlags_NavEnableGamepad;
     io.BackendFlags|=ImGuiBackendFlags_HasGamepad;
-    click("Open Nextendo");
-    visible("Choose Play on Nextendo");
+    click("Open Rustendo");
+    visible("Choose Play on Rustendo");
     online=true; visible("Check your account connection.");
     state.state=NX_SIGNED_IN; strcpy(state.username,"Test racer");
-    social.busy=true; visible("Updating Nextendo data");
+    social.busy=true; visible("Updating Rustendo data");
     social.busy=false; social.listings_ok=social.lobby_ok=true;
     visible("No rooms are listed"); visible("joined a room yet");
     social.listings_ok=false; strcpy(social.listings_error,"Room list unavailable"); visible(social.listings_error);
@@ -56,11 +56,11 @@ static void check_native_pages() {
     strcpy(social.lobbies[0].id,"room-2");
     social.lobby_count=2; strcpy(social.lobbies[1].id,"room-1");
     int before=refreshes;
-    mk8_menu_nextendo_snapshot(&snapshot,&connected,&account_available);
+    mk8_menu_rustendo_snapshot(&snapshot,&connected,&account_available);
     assert(connected && account_available && refreshes==before+1);
     assert(snapshot.lobby_count==2 && mk8_lobby_index(&snapshot,"room-1")==1);
     std::swap(social.lobbies[0],social.lobbies[1]);
-    mk8_menu_nextendo_snapshot(&snapshot,&connected,&account_available);
+    mk8_menu_rustendo_snapshot(&snapshot,&connected,&account_available);
     assert(mk8_lobby_index(&snapshot,"room-1")==0);
     strcpy(snapshot.lobbies[1].id,"room-1");
     assert(mk8_lobby_index(&snapshot,"room-1")==-1 && mk8_lobby_index(&snapshot,"")==-1);
@@ -68,10 +68,10 @@ static void check_native_pages() {
     snapshot.lobby_count=128; strcpy(snapshot.lobbies[127].id,"last"); assert(mk8_lobby_index(&snapshot,"last")==127);
     snapshot.listings_ok=false; assert(mk8_lobby_index(&snapshot,"last")==-1);
     state.state=NX_SIGNED_OUT; before=refreshes;
-    mk8_menu_nextendo_snapshot(&snapshot,&connected,&account_available);
+    mk8_menu_rustendo_snapshot(&snapshot,&connected,&account_available);
     assert(!connected && account_available && refreshes==before && snapshot.lobby_count==0 && !snapshot.lobbies[0].id[0]);
     online=false;
-    mk8_menu_nextendo_snapshot(&snapshot,&connected,&account_available);
+    mk8_menu_rustendo_snapshot(&snapshot,&connected,&account_available);
     assert(!connected && !account_available && refreshes==before);
     online=true; state.state=NX_SIGNED_IN;
     click("Friends");
@@ -79,13 +79,13 @@ static void check_native_pages() {
     social.count=1; social.requests=2; strcpy(social.friends[0].name,"Local fixture"); social.friends[0].presence=2;
     visible("Local fixture"); visible("Playing");
     social.friends_ok=false; strcpy(social.friends_error,"Service unavailable"); visible(social.friends_error);
-    click("Nextendo Account"); native_frame(); assert(account_frames);
+    click("Rustendo Account"); native_frame(); assert(account_frames);
     press(ImGuiKey_Escape); visible(social.friends_error); // Account → Friends, then Back to Play.
     press(ImGuiKey_Escape); visible("Back in the game, select Online Play.");
-    visible("Back in the game, select Online Play."); visible("Account: Test racer"); visible("Nextendo active");
+    visible("Back in the game, select Online Play."); visible("Account: Test racer"); visible("Rustendo active");
     click("Back to game"); assert(closed);
     online=false;
-    visible("Local session"); visible("Account: Test racer"); visible("Use Play on Nextendo in the launcher.");
+    visible("Local session"); visible("Account: Test racer"); visible("Use Play on Rustendo in the launcher.");
     memset(state.username,'W',sizeof state.username-1);
     state.username[sizeof state.username-1]=0;
     Mk8PlaySession session;
@@ -104,8 +104,8 @@ static void check_native_pages() {
         }
     }
     state.state=NX_SIGNED_OUT;
-    visible("Account: signed out of Nextendo"); visible("MK8 Deluxe 4.0.1");
-    click("Open Nextendo"); visible("Choose Play on Nextendo");
+    visible("Account: signed out of Rustendo"); visible("MK8 Deluxe 4.0.1");
+    click("Open Rustendo"); visible("Choose Play on Rustendo");
     press(ImGuiKey_Q); // Return to Play for the next fixture.
 }
 

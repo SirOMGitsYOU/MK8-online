@@ -1388,79 +1388,79 @@ let roomMenu = 0;
 let previousSession = null;
 let lastSteamError = null;
 let steamData = null;
-let onlineService = "nextendo";
+let onlineService = "rustendo";
 function chooseOnline(service) {
   onlineService = service;
-  for (const name of ["nextendo", "steam"]) {
+  for (const name of ["rustendo", "steam"]) {
     const selected = name === service;
     $(`online-${name}`).setAttribute("aria-pressed", String(selected));
     $(`online-${name}-panel`).hidden = !selected;
   }
   if (service === "steam") loadSteam();
-  else loadNextendo();
+  else loadRustendo();
 }
-$("online-nextendo").onclick = () => chooseOnline("nextendo");
+$("online-rustendo").onclick = () => chooseOnline("rustendo");
 $("online-steam").onclick = () => chooseOnline("steam");
 window.addEventListener("launchertabchange", ({detail}) => {
   if (detail === "session") chooseOnline(onlineService);
 });
 
-let nextendoLoading = false;
-async function loadNextendo() {
-  if ($("session").hidden || onlineService !== "nextendo" || nextendoLoading) return;
-  nextendoLoading = true;
+let rustendoLoading = false;
+async function loadRustendo() {
+  if ($("session").hidden || onlineService !== "rustendo" || rustendoLoading) return;
+  rustendoLoading = true;
   try {
-    const info = await api("nextendo/state");
+    const info = await api("rustendo/state");
     const {supported, signed_in: signedIn, signing_in: signingIn, can_change: canChange} = info;
-    $("nextendo-login").hidden = signedIn || signingIn;
-    $("nextendo-register").hidden = signedIn || signingIn;
-    $("nextendo-login").disabled = !supported || !canChange;
-    $("nextendo-logout").hidden = !signedIn && !signingIn;
-    $("nextendo-logout").disabled = !canChange;
-    i18n.text($("nextendo-logout"), signingIn ? "Cancelar login" : "Sair do Nextendo");
-    const profile = $("nextendo-profile");
+    $("rustendo-login").hidden = signedIn || signingIn;
+    $("rustendo-register").hidden = signedIn || signingIn;
+    $("rustendo-login").disabled = !supported || !canChange;
+    $("rustendo-logout").hidden = !signedIn && !signingIn;
+    $("rustendo-logout").disabled = !canChange;
+    i18n.text($("rustendo-logout"), signingIn ? "Cancelar login" : "Sair do Rustendo");
+    const profile = $("rustendo-profile");
     if (signingIn) i18n.text(profile, "Conclua o login no navegador.");
     else if (signedIn && info.username) i18n.text(profile, `Jogando como: ${info.username}`);
     else i18n.text(profile, signedIn ? "Conta conectada. Nome indisponível."
       : info.login_failed ? "O login não foi concluído. Tente novamente."
-      : supported ? "Você não entrou no Nextendo." : "Prepare ou atualize a build para entrar no Nextendo.");
-    const count = $("nextendo-count");
+      : supported ? "Você não entrou no Rustendo." : "Prepare ou atualize a build para entrar no Rustendo.");
+    const count = $("rustendo-count");
     if (signedIn && Number.isInteger(info.players)) {
       i18n.text(count, info.stale ? `${info.players} jogadores na última atualização.` : `${info.players} jogadores online`);
-    } else i18n.text(count, signedIn ? "Dados das salas indisponíveis." : "Entre no Nextendo para ver jogadores e salas.");
+    } else i18n.text(count, signedIn ? "Dados das salas indisponíveis." : "Entre no Rustendo para ver jogadores e salas.");
     if (signedIn && Array.isArray(info.rooms)) {
-      $("nextendo-rooms").replaceChildren(...info.rooms.map(room => {
+      $("rustendo-rooms").replaceChildren(...info.rooms.map(room => {
         const occupancy = document.createElement("span");
         occupancy.textContent = `${room.players}/${room.capacity}`;
         return listItem(room.mode || i18n.t("Modo não informado"), [occupancy]);
       }));
-    } else $("nextendo-rooms").replaceChildren();
+    } else $("rustendo-rooms").replaceChildren();
   } catch (_) {
-    i18n.text($("nextendo-profile"), "Não foi possível consultar o Nextendo.");
+    i18n.text($("rustendo-profile"), "Não foi possível consultar o Rustendo.");
   } finally {
-    nextendoLoading = false;
+    rustendoLoading = false;
   }
-  loadNextendoPing().catch(() => {});
+  loadRustendoPing().catch(() => {});
 }
-// (#283) TCP connect time to Nextendo's game server and account service, measured by the launcher.
-async function loadNextendoPing() {
-  const ping = await api("nextendo/ping");
-  const line = $("nextendo-ping");
+// (#283) TCP connect time to Rustendo's game server and account service, measured by the launcher.
+async function loadRustendoPing() {
+  const ping = await api("rustendo/ping");
+  const line = $("rustendo-ping");
   line.dataset.quality = !ping.measured ? "" : ping.game_ms == null ? "down" : ping.game_ms < 80 ? "good" : ping.game_ms < 150 ? "fair" : "poor";
-  if (!ping.measured) i18n.text(line, "Medindo o ping do Nextendo…");
-  else if (ping.game_ms == null) i18n.text(line, "O servidor de jogo do Nextendo não respondeu.");
+  if (!ping.measured) i18n.text(line, "Medindo o ping do Rustendo…");
+  else if (ping.game_ms == null) i18n.text(line, "O servidor de jogo do Rustendo não respondeu.");
   else if (ping.account_ms == null) i18n.text(line, `Ping do servidor de jogo: ${ping.game_ms} ms`);
   else i18n.text(line, `Ping do servidor de jogo: ${ping.game_ms} ms · contas: ${ping.account_ms} ms`);
-  if (!ping.measured || ping.running) setTimeout(() => loadNextendoPing().catch(() => {}), 1500);
+  if (!ping.measured || ping.running) setTimeout(() => loadRustendoPing().catch(() => {}), 1500);
 }
-async function changeNextendoAccount(command) {
-  await api(`nextendo/${command}`, {});
-  await loadNextendo();
+async function changeRustendoAccount(command) {
+  await api(`rustendo/${command}`, {});
+  await loadRustendo();
   return viewOnly;
 }
-$("nextendo-login").onclick = () => action(() => nextendoTrusted
-  ? changeNextendoAccount("login") : confirmNextendo(() => changeNextendoAccount("login")));
-$("nextendo-logout").onclick = () => action(() => changeNextendoAccount("logout"));
+$("rustendo-login").onclick = () => action(() => rustendoTrusted
+  ? changeRustendoAccount("login") : confirmRustendo(() => changeRustendoAccount("login")));
+$("rustendo-logout").onclick = () => action(() => changeRustendoAccount("logout"));
 function listItem(text, buttons) {
   const row = document.createElement("li");
   const label = document.createElement("span");
@@ -1540,17 +1540,17 @@ $("steam-overlay").onclick = () => action(() => api("session/steam-overlay-invit
 $("friend-filter").oninput = renderSteam;
 $("leave").onclick = () => action(() => api("session/stop", {}));
 setInterval(loadSteam, 5000);
-setInterval(loadNextendo, 2000);
+setInterval(loadRustendo, 2000);
 
 /* ---------- Jogar e suporte ---------- */
 const playSolo = () => api("play", { online: false });
 async function playAuto(options = {}) {
   const result = await api("play", { startup: "auto", ...options });
-  if (!result.nextendo_mod_prompt) return result;
-  $("nextendo-mods-remember").checked = false;
-  $("nextendo-mods-update").hidden = result.can_load_mods;
-  $("nextendo-mods-load").disabled = !result.can_load_mods;
-  $("nextendo-mods-dialog").showModal();
+  if (!result.rustendo_mod_prompt) return result;
+  $("rustendo-mods-remember").checked = false;
+  $("rustendo-mods-update").hidden = result.can_load_mods;
+  $("rustendo-mods-load").disabled = !result.can_load_mods;
+  $("rustendo-mods-dialog").showModal();
   return viewOnly;
 }
 const playOffline = () => api("play", { startup: "offline" });
@@ -1619,7 +1619,7 @@ $("play-main").onclick = () => {
     });
   }
   return playAction("Iniciando jogo…", () => withPilot("play", () => {
-    if (!ctgpOffline && nextendoSupported && !nextendoTrusted) return confirmNextendo(startAutoWithFeedback);
+    if (!ctgpOffline && rustendoSupported && !rustendoTrusted) return confirmRustendo(startAutoWithFeedback);
     return playAuto();
   }));
 };
@@ -1639,44 +1639,44 @@ async function startAutoWithFeedback(options) {
     renderStartButton();
   }
 }
-$("nextendo-mods-cancel").onclick = () => $("nextendo-mods-dialog").close();
-for (const [button, load] of [["nextendo-mods-load", true], ["nextendo-mods-skip", false]]) {
+$("rustendo-mods-cancel").onclick = () => $("rustendo-mods-dialog").close();
+for (const [button, load] of [["rustendo-mods-load", true], ["rustendo-mods-skip", false]]) {
   $(button).onclick = () => {
-    $("nextendo-mods-dialog").close();
+    $("rustendo-mods-dialog").close();
     return playAction("Iniciando jogo…", () => playAuto({
-      load_romfs_mods: load, remember_mods: $("nextendo-mods-remember").checked,
+      load_romfs_mods: load, remember_mods: $("rustendo-mods-remember").checked,
     }));
   };
 }
 $("play-online").onclick = () => action(() => withPilot("session", () => api("play", { online: true })));
-let nextendoSupported = false;
-let nextendoTrusted = false;
+let rustendoSupported = false;
+let rustendoTrusted = false;
 let ctgpOffline = false;
-let nextendoAfterConsent;
-function confirmNextendo(start) {
-  nextendoAfterConsent = start;
-  $("nextendo-consent").showModal();
+let rustendoAfterConsent;
+function confirmRustendo(start) {
+  rustendoAfterConsent = start;
+  $("rustendo-consent").showModal();
   return viewOnly;
 }
-$("nextendo-cancel").onclick = () => $("nextendo-consent").close();
+$("rustendo-cancel").onclick = () => $("rustendo-consent").close();
 $("community-links").onclick = $("support-credits").onclick = event => {
   const link = event.target.closest("a");
   if (!link || (!window.__TAURI_INTERNALS__ && $("community-links").dataset.native !== "true")) return;
   event.preventDefault();
   api("community/link", { url: link.href }).catch(error => notice(error.message, true));
 };
-$("nextendo-account-links").onclick = event => {
+$("rustendo-account-links").onclick = event => {
   const link = event.target.closest("a");
-  if (!link || $("nextendo-account-links").dataset.native !== "true") return;
+  if (!link || $("rustendo-account-links").dataset.native !== "true") return;
   event.preventDefault();
-  action(() => api("nextendo/account", { register: link.pathname === "/register" }));
+  action(() => api("rustendo/account", { register: link.pathname === "/register" }));
 };
-$("nextendo-accept").onclick = () => action(async () => {
-  const key = $("nextendo-key").textContent;
-  $("nextendo-consent").close();
-  await api("nextendo/trust", { key });
-  nextendoTrusted = true;
-  return nextendoAfterConsent();
+$("rustendo-accept").onclick = () => action(async () => {
+  const key = $("rustendo-key").textContent;
+  $("rustendo-consent").close();
+  await api("rustendo/trust", { key });
+  rustendoTrusted = true;
+  return rustendoAfterConsent();
 });
 let lastReport = null, lastRefusal = null, lastFallback = false;
 let update = null;
@@ -1800,8 +1800,8 @@ async function updatePlayBanner(ready = bannerReady, toolsReady = bannerToolsRea
 async function refresh() {
   const status = await api("status");
   ctgpOffline = !!status.ctgp?.enabled;
-  const resetModChoice = $("nextendo-mods-reset");
-  if (resetModChoice) resetModChoice.disabled = !status.nextendo_mod_choice_saved;
+  const resetModChoice = $("rustendo-mods-reset");
+  if (resetModChoice) resetModChoice.disabled = !status.rustendo_mod_choice_saved;
   const nextGamePid = status.game_pid || null;
   if (gamePid && gamePid !== nextGamePid) settingsSyncPending = true;
   gamePid = nextGamePid;
@@ -1852,9 +1852,9 @@ async function refresh() {
   $("update-help").hidden = Boolean(portable?.zip_updates);
   $("portable-update-help").hidden = !portable?.zip_updates;
   $("open-updates").hidden = !(status.windowed && $("portable-update-path").textContent);
-  const refusal = status.nextendo_refusal_message;
-  const fellBack = !!status.nextendo_fell_back;
-  if (fellBack && !lastFallback) notice("O Nextendo não respondeu a tempo. Iniciando o jogo offline.");
+  const refusal = status.rustendo_refusal_message;
+  const fellBack = !!status.rustendo_fell_back;
+  if (fellBack && !lastFallback) notice("O Rustendo não respondeu a tempo. Iniciando o jogo offline.");
   lastFallback = fellBack;
   if (refusal && refusal !== lastRefusal && lastReport !== null) notice(refusal, true);
   lastRefusal = refusal;
@@ -1901,12 +1901,12 @@ async function refresh() {
   renderStartButton();
   $("play-online").hidden = !status.session.connected;
   $("play-online").disabled = !canStartGame || !!gamePid || !status.session.connected;
-  nextendoSupported = Boolean(status.nextendo_supported);
-  nextendoTrusted = Boolean(status.nextendo_trusted);
+  rustendoSupported = Boolean(status.rustendo_supported);
+  rustendoTrusted = Boolean(status.rustendo_trusted);
   $("community-links").dataset.native = String(status.windowed);
-  $("nextendo-account-links").dataset.native = String(status.windowed);
-  $("nextendo-key").textContent = status.nextendo_game_key;
-  $("nextendo-rebuild").hidden = !(status.candidate || status.installed) || status.nextendo_supported;
+  $("rustendo-account-links").dataset.native = String(status.windowed);
+  $("rustendo-key").textContent = status.rustendo_game_key;
+  $("rustendo-rebuild").hidden = !(status.candidate || status.installed) || status.rustendo_supported;
   const session = status.session;
   const active = session.hosting || session.slot !== null;
   for (const id of ["steam-host", "steam-host-manual"]) {
